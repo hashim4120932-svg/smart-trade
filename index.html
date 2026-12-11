@@ -1,0 +1,2845 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>نظام التاجر الذكي | إدارة التجارة والمبيعات والديون</title>
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #0d9488;
+      --primary-soft: #ccfbf1;
+      --primary-text: #115e59;
+      --accent: #d97706;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --info: #2563eb;
+      --info-soft: #dbeafe;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.12);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --sidebar-w: 256px;
+    }
+
+    html.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #14b8a6;
+      --primary-hover: #2dd4bf;
+      --primary-soft: rgba(20, 184, 166, 0.16);
+      --primary-text: #5eead4;
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --success: #34d399;
+      --success-soft: rgba(16, 185, 129, 0.16);
+      --warning: #fbbf24;
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --info: #60a5fa;
+      --info-soft: rgba(59, 130, 246, 0.16);
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, 'Arial', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    button { cursor: pointer; border: none; background: none; }
+    input, select, textarea {
+      width: 100%;
+      padding: 0.6rem 0.78rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    /* Layout */
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; bottom: 0; right: 0;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+    .sidebar-header {
+      padding: 1.15rem 1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .brand-logo {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary), #0d9488);
+      display: grid; place-items: center; color: #fff; flex-shrink: 0;
+    }
+    .brand-title { font-weight: 800; font-size: 1rem; line-height: 1.2; }
+    .brand-sub { font-size: 0.73rem; color: var(--text-muted); }
+
+    .nav-list { flex: 1; overflow-y: auto; padding: 0.65rem; display: flex; flex-direction: column; gap: 0.2rem; }
+    .nav-item {
+      display: flex; align-items: center; gap: 0.7rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.15s;
+      text-align: right;
+      width: 100%;
+    }
+    .nav-item:hover { background: var(--surface-2); color: var(--text); }
+    .nav-item.active { background: var(--primary-soft); color: var(--primary-text); }
+    .nav-badge {
+      margin-right: auto;
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 0.1rem 0.48rem;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .sidebar-footer {
+      padding: 0.8rem 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .main-area {
+      flex: 1;
+      margin-right: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.72rem 1.25rem;
+      display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+    }
+    .menu-toggle {
+      display: none;
+      padding: 0.45rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 190px;
+      max-width: 420px;
+    }
+    .search-box input { padding-right: 2.3rem; background: var(--surface-2); }
+    .search-box svg {
+      position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%);
+      color: var(--text-muted); pointer-events: none;
+    }
+    .topbar-actions { display: flex; align-items: center; gap: 0.5rem; margin-right: auto; }
+
+    .content { padding: 1.25rem; max-width: 1400px; width: 100%; margin: 0 auto; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+      padding: 0.55rem 0.95rem;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 0.87rem;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    .btn-secondary:hover { border-color: var(--primary); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-sm { padding: 0.36rem 0.68rem; font-size: 0.8rem; }
+    .btn-icon { width: 36px; height: 36px; padding: 0; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface); }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+      margin-bottom: 0.9rem; flex-wrap: wrap;
+    }
+    .card-title { font-size: 1.02rem; font-weight: 700; display: flex; align-items: center; gap: 0.45rem; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.1rem;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.95rem 1rem;
+      box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 0.35rem;
+    }
+    .kpi-label { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; display: flex; align-items: center; justify-content: space-between; }
+    .kpi-val { font-size: 1.32rem; font-weight: 800; letter-spacing: -0.01em; }
+    .kpi-sub { font-size: 0.75rem; color: var(--text-muted); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.8rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.32rem; }
+    .form-group label { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    table { width: 100%; min-width: max-content; border-collapse: collapse; font-size: 0.87rem; }
+    th, td { padding: 0.68rem 0.75rem; text-align: right; border-bottom: 1px solid var(--border); vertical-align: middle; white-space: nowrap; }
+    th { background: var(--surface-2); font-weight: 700; color: var(--text-muted); font-size: 0.8rem; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--surface-2); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      padding: 0.2rem 0.58rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-success { background: var(--success-soft); color: var(--success); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); }
+    .badge-info { background: var(--info-soft); color: var(--info); }
+    .badge-neutral { background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58);
+      display: none; align-items: center; justify-content: center;
+      padding: 1rem; z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 780px;
+      width: 100%;
+      max-height: 90vh;
+      display: flex; flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .modal-lg { max-width: 960px; }
+    .modal-header {
+      padding: 0.95rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-body { padding: 1.15rem 1.2rem; overflow-y: auto; flex: 1; }
+    .modal-footer {
+      padding: 0.85rem 1.2rem;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: flex-end; gap: 0.6rem;
+      background: var(--surface-2);
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed; bottom: 1.2rem; left: 1.2rem; z-index: 90;
+      display: flex; flex-direction: column; gap: 0.5rem;
+    }
+    .toast {
+      background: var(--text); color: var(--surface);
+      padding: 0.72rem 1rem; border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-lg); font-weight: 600; font-size: 0.86rem;
+      display: flex; align-items: center; gap: 0.5rem;
+      animation: slideIn 0.2s ease;
+    }
+    .toast.success { background: #065f46; color: #fff; }
+    .toast.error { background: #991b1b; color: #fff; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Lock Screen */
+    .lock-screen {
+      position: fixed; inset: 0; z-index: 100;
+      background: var(--bg);
+      display: none; align-items: center; justify-content: center; padding: 1.5rem;
+    }
+    .lock-screen.active { display: flex; }
+    .lock-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 2rem 1.5rem; max-width: 380px; width: 100%; text-align: center; box-shadow: var(--shadow-lg);
+    }
+
+    /* Demo Banner */
+    .demo-banner {
+      background: var(--warning-soft);
+      border: 1px solid var(--warning);
+      color: var(--text);
+      padding: 0.55rem 1rem;
+      border-radius: var(--radius-sm);
+      margin-bottom: 1rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+      font-size: 0.84rem;
+    }
+
+    /* Product thumbnail */
+    .prod-thumb {
+      width: 44px; height: 44px; border-radius: 9px; object-fit: cover;
+      background: var(--surface-2); border: 1px solid var(--border);
+      display: grid; place-items: center; color: var(--primary); flex-shrink: 0;
+    }
+
+    /* Responsive */
+    .sidebar-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 35;
+    }
+    @media (max-width: 960px) {
+      .sidebar { transform: translateX(100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-overlay.open { display: block; }
+      .main-area { margin-right: 0; }
+      .menu-toggle { display: inline-flex; }
+      .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    /* Print Styles for Invoices, Receipts & Statements */
+    @media print {
+      body { background: #fff !important; color: #000 !important; }
+      .sidebar, .topbar, .no-print, .toast-container, .modal-backdrop { display: none !important; }
+      .main-area { margin-right: 0 !important; }
+      #print-area { display: block !important; padding: 12px; }
+    }
+    #print-area { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Lock Screen -->
+  <div id="lock-screen" class="lock-screen">
+    <div class="lock-card">
+      <div class="brand-logo" style="margin:0 auto 1rem;width:56px;height:56px;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <h2 style="margin-bottom:0.35rem;">تسجيل الدخول الآمن</h2>
+      <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1.1rem;">أدخل رمز الحماية (PIN) لفتح النظام المالي</p>
+      <input type="password" id="lock-pin-input" placeholder="أدخل رمز الحماية..." style="text-align:center;font-size:1.1rem;letter-spacing:0.25rem;margin-bottom:0.85rem;" />
+      <button class="btn btn-primary" style="width:100%;" onclick="App.unlock()">فتح البرنامج</button>
+      <p id="lock-error" style="color:var(--danger);font-size:0.82rem;margin-top:0.6rem;display:none;"></p>
+    </div>
+  </div>
+
+  <!-- Sidebar Overlay -->
+  <div id="sidebar-overlay" class="sidebar-overlay" onclick="App.toggleSidebar(false)"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-logo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+        </div>
+        <div>
+          <div class="brand-title" id="sidebar-biz-name">التاجر الذكي</div>
+          <div class="brand-sub">إدارة المبيعات والديون</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="nav-list"></nav>
+
+      <div class="sidebar-footer">
+        <div style="font-weight:700;color:var(--text);">تصميم: أبو مالك هاشم بلقصير الحضرمي</div>
+        <div>واتساب: 777759521</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-area">
+      <header class="topbar">
+        <button class="menu-toggle" onclick="App.toggleSidebar(true)" aria-label="القائمة">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+
+        <div class="search-box">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="global-search" placeholder="بحث سريع (عميل، تاجر، منتج، فاتورة)..." oninput="App.handleGlobalSearch(this.value)" />
+        </div>
+
+        <div class="topbar-actions">
+          <button class="btn btn-primary btn-sm" onclick="App.openSaleModal()">+ بيع جديد</button>
+          <button class="btn btn-secondary btn-sm" onclick="App.openCollectionModal()">+ تحصيل</button>
+          <button class="btn-icon" onclick="App.toggleNotifications()" title="تنبيهات الديون" style="position:relative;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span id="notif-dot" style="display:none;position:absolute;top:5px;left:5px;width:9px;height:9px;border-radius:50%;background:var(--danger);"></span>
+          </button>
+          <button class="btn-icon" onclick="App.toggleDarkMode()" title="الوضع الليلي">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="content" id="main-content">
+        <!-- Dynamic view rendered here -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Global Modal -->
+  <div id="modal-backdrop" class="modal-backdrop" onclick="if(event.target===this) App.closeModal()">
+    <div id="modal-box" class="modal">
+      <div class="modal-header">
+        <h3 id="modal-title" style="font-size:1.05rem;font-weight:700;"></h3>
+        <button class="btn-icon" onclick="App.closeModal()" aria-label="إغلاق">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Print Area -->
+  <div id="print-area"></div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+<script>
+/* ============================================================================
+   SMART TRADE & ACCOUNTING ENGINE (IndexedDB + Reactive State + Strict Ledger)
+   ============================================================================ */
+
+const DB_NAME = 'SmartTradeDB_v1';
+const DB_VERSION = 1;
+const STORES = ['settings', 'merchants', 'products', 'customers', 'sales', 'purchases', 'payments', 'cashboxes', 'expenses', 'ledger'];
+
+const uid = (prefix = 'id') => `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+const todayISO = () => new Date().toISOString().slice(0, 10);
+
+function daysBetween(dateStrA, dateStrB = todayISO()) {
+  if (!dateStrA) return 0;
+  const a = new Date(dateStrA + 'T00:00:00');
+  const b = new Date(dateStrB + 'T00:00:00');
+  return Math.floor((b - a) / 86400000);
+}
+
+function escapeHTML(str) {
+  return String(str ?? '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+}
+
+function formatNum(n) {
+  return Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+}
+
+function normalizePhoneForWA(phone) {
+  let digits = String(phone || '').replace(/\D/g, '');
+  if (digits.startsWith('00')) digits = digits.slice(2);
+  if (digits.length === 9 && digits.startsWith('7')) digits = '967' + digits;
+  return digits;
+}
+
+async function hashPIN(pin) {
+  if (!pin) return '';
+  if (window.crypto && crypto.subtle) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('ST_SALT_' + pin));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  return 'fallback_' + btoa(pin);
+}
+
+/* ---------------- IndexedDB Wrapper ---------------- */
+const DB = {
+  db: null,
+  async init() {
+    return new Promise((resolve) => {
+      if (!window.indexedDB) { resolve(null); return; }
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        STORES.forEach(s => {
+          if (!db.objectStoreNames.contains(s)) {
+            db.createObjectStore(s, { keyPath: s === 'settings' ? 'key' : 'id' });
+          }
+        });
+      };
+      req.onsuccess = e => { this.db = e.target.result; resolve(this.db); };
+      req.onerror = () => resolve(null);
+    });
+  },
+  async getAll(store) {
+    if (!this.db) return JSON.parse(localStorage.getItem('st_' + store) || '[]');
+    return new Promise(res => {
+      const tx = this.db.transaction(store, 'readonly');
+      const req = tx.objectStore(store).getAll();
+      req.onsuccess = () => res(req.result || []);
+      req.onerror = () => res([]);
+    });
+  },
+  async put(store, item) {
+    if (!this.db) {
+      const arr = JSON.parse(localStorage.getItem('st_' + store) || '[]');
+      const keyField = store === 'settings' ? 'key' : 'id';
+      const idx = arr.findIndex(x => x[keyField] === item[keyField]);
+      if (idx >= 0) arr[idx] = item; else arr.push(item);
+      try { localStorage.setItem('st_' + store, JSON.stringify(arr)); } catch(_) {}
+      return item;
+    }
+    return new Promise((res, rej) => {
+      const tx = this.db.transaction(store, 'readwrite');
+      tx.objectStore(store).put(item);
+      tx.oncomplete = () => res(item);
+      tx.onerror = e => rej(e);
+    });
+  },
+  async del(store, key) {
+    if (!this.db) {
+      const arr = JSON.parse(localStorage.getItem('st_' + store) || '[]');
+      const keyField = store === 'settings' ? 'key' : 'id';
+      try { localStorage.setItem('st_' + store, JSON.stringify(arr.filter(x => x[keyField] !== key))); } catch(_) {}
+      return;
+    }
+    return new Promise(res => {
+      const tx = this.db.transaction(store, 'readwrite');
+      tx.objectStore(store).delete(key);
+      tx.oncomplete = () => res();
+    });
+  },
+  async clearStore(store) {
+    if (!this.db) {
+      try { localStorage.removeItem('st_' + store); } catch(_) {}
+      return;
+    }
+    return new Promise(res => {
+      const tx = this.db.transaction(store, 'readwrite');
+      tx.objectStore(store).clear();
+      tx.oncomplete = () => res();
+    });
+  }
+};
+
+/* ---------------- Default Config & Seed Data ---------------- */
+const DEFAULT_TEMPLATES = {
+  friendly: `السلام عليكم ورحمة الله وبركاته.\nأخي الكريم [اسم العميل]، نذكرك بلطف بأنك اشتريت منا:\n[اسم السلعة]\nبتاريخ: [تاريخ الشراء]\nقيمة الفاتورة: [قيمة الفاتورة]\nالمبلغ المدفوع: [المبلغ المدفوع]\nالمبلغ المتبقي عليك: [الرصيد المتبقي]\nوقد مضى على عملية الشراء [عدد الأيام] يوماً.\nنرجو منك التكرم بتسديد المبلغ المتبقي، ولك منا جزيل الشكر والتقدير.`,
+  formal: `السلام عليكم ورحمة الله وبركاته.\nالأخ الفاضل / [اسم العميل] المحترم،\nنود إفادتكم بوجود رصيد مستحق السداد عن الفاتورة رقم ([رقم الفاتورة]) بتاريخ [تاريخ الشراء] بمبلغ متبقٍ قدره ([الرصيد المتبقي])، وذلك بعد مرور [عدد الأيام] يوماً.\nنرجو التكرم بالسداد في أقرب وقت ممكن. شاكرين لكم حسن تعاونكم.`,
+  firm: `السلام عليكم ورحمة الله وبركاته.\nالأخ / [اسم العميل]،\nنحيطكم علماً بأن المبلغ المتبقي عليكم وقدره ([الرصيد المتبقي]) قد تجاوز الموعد المحدد للسداد بمرور ([عدد الأيام] يوماً).\nيرجى سرعة تسديد المستحقات المتأخرة خلال 48 ساعة لتجنب أي إجراءات أو إيقاف التعامل الآجل.`,
+  thanks: `السلام عليكم ورحمة الله وبركاته.\nأخي الكريم [اسم العميل]،\nشكراً جزيلاً لك على سداد المبلغ المستحق، ويسعدنا دائماً خدمتك وتعاملك الراقي معنا. بارك الله لك ووفقك.`
+};
+
+const DEFAULT_DEBT_COLORS = {
+  new: '#3b82f6',
+  upcoming: '#f59e0b',
+  overdue: '#f97316',
+  over14: '#ef4444',
+  over30: '#991b1b',
+  paid: '#10b981'
+};
+
+const DEFAULT_CURRENCIES = [
+  { code: 'YER', name: 'الريال اليمني', symbol: 'ر.ي', rateToBase: 1, isBase: true },
+  { code: 'SAR', name: 'الريال السعودي', symbol: 'ر.س', rateToBase: 140, isBase: false },
+  { code: 'USD', name: 'الدولار الأمريكي', symbol: '$', rateToBase: 530, isBase: false }
+];
+
+const DEFAULT_CASHBOXES = [
+  { id: 'cb_cash', name: 'النقد (كاش)', type: 'cash', openingBalance: 150000 },
+  { id: 'cb_kuraimi', name: 'صراف الكريمي', type: 'exchange', openingBalance: 220000 },
+  { id: 'cb_omqi', name: 'صراف العمقي', type: 'exchange', openingBalance: 85000 },
+  { id: 'cb_qutaibi', name: 'صراف القطيبي', type: 'exchange', openingBalance: 60000 },
+  { id: 'cb_bank', name: 'التحويلات البنكية', type: 'bank', openingBalance: 100000 }
+];
+
+function createDemoDataset() {
+  const d = (offsetDays) => {
+    const dt = new Date();
+    dt.setDate(dt.getDate() + offsetDays);
+    return dt.toISOString().slice(0, 10);
+  };
+
+  const merchants = [
+    { id: 'm_1', name: 'معرض النور للإلكترونيات', phone: '771234567', address: 'المكلا - الشرج', defaultCommissionType: 'fixed', defaultCommissionValue: 3000, notes: 'توريد جوالات وإكسسوارات بالعمولة' },
+    { id: 'm_2', name: 'مؤسسة التميز للعطور والساعات', phone: '772345678', address: 'عدن - كريتر', defaultCommissionType: 'percent', defaultCommissionValue: 15, notes: 'بضائع متنوعة للتسويق عبر الواتساب' },
+    { id: 'm_3', name: 'مخازن الريان للمستلزمات المنزلية', phone: '773456789', address: 'سيئون - السوق العام', defaultCommissionType: 'fixed', defaultCommissionValue: 2000, notes: 'شراء جملة وإعادة بيع' }
+  ];
+
+  const products = [
+    { id: 'p_1', name: 'ساعة ذكية الترا الجيل التاسع', description: 'شاشة AMOLED مقاومة للماء مع شاحن لاسلكي', ownershipType: 'consignment', merchantId: 'm_1', category: 'إلكترونيات', costPrice: 18000, sellPrice: 23000, currency: 'YER', stockQty: 15, notes: 'عمولة 5,000 ر.ي', imageData: null },
+    { id: 'p_2', name: 'سماعة بلوتوث لاسلكية برو', description: 'عزل ضوضاء وبطارية تدوم 24 ساعة', ownershipType: 'consignment', merchantId: 'm_1', category: 'إلكترونيات', costPrice: 9500, sellPrice: 13000, currency: 'YER', stockQty: 20, notes: 'مطلوبة في حالات الواتساب', imageData: null },
+    { id: 'p_3', name: 'طقم عطر شرقي فاخر 100 مل', description: 'ثبات عالي مع علبة هدايا أنيقة', ownershipType: 'consignment', merchantId: 'm_2', category: 'عطور وهدايا', costPrice: 12000, sellPrice: 16500, currency: 'YER', stockQty: 12, notes: '', imageData: null },
+    { id: 'p_4', name: 'طقم حافظات طعام حرارية 4 قطع', description: 'ستانلس ستيل عالي الجودة', ownershipType: 'owned', merchantId: 'm_3', category: 'مستلزمات منزلية', costPrice: 14000, sellPrice: 19000, currency: 'YER', stockQty: 10, notes: 'بضاعة مملوكة تم شراؤها نقداً', imageData: null },
+    { id: 'p_5', name: 'شاحن متنقل 20000 مللي أمبير', description: 'شحن سريع PD منفذين', ownershipType: 'owned', merchantId: 'm_3', category: 'إلكترونيات', costPrice: 11000, sellPrice: 15000, currency: 'YER', stockQty: 8, notes: 'مملوكة', imageData: null }
+  ];
+
+  const customers = [
+    { id: 'c_1', name: 'سالم عوض باوزير', phone: '774112233', address: 'المكلا - الديس', notes: 'عميل دائم' },
+    { id: 'c_2', name: 'خالد محمد العمودي', phone: '775223344', address: 'المكلا - فوة', notes: 'يفضل الدفع عبر الكريمي' },
+    { id: 'c_3', name: 'عبدالله سعيد الكثيري', phone: '776334455', address: 'سيئون', notes: '' },
+    { id: 'c_4', name: 'أحمد صالح بن محفوظ', phone: '777445566', address: 'الشحر', notes: 'عميل تقسيط' }
+  ];
+
+  const sales = [
+    {
+      id: 's_1', invoiceNo: 'INV-2026-0001', date: d(-20), customerId: 'c_1',
+      items: [{ productId: 'p_1', productName: 'ساعة ذكية الترا الجيل التاسع', merchantId: 'm_1', ownershipType: 'consignment', qty: 2, unitSellPrice: 23000, unitCostPrice: 18000, lineTotal: 46000, lineCost: 36000, lineProfit: 10000 }],
+      currency: 'YER', exchangeRateAtTime: 1, subtotal: 46000, discount: 0, totalAmount: 46000, totalCost: 36000, totalProfit: 10000,
+      paymentType: 'partial', paidAmount: 26000, remainingAmount: 20000, dueDate: d(-13), installmentsCount: 1, notes: 'دفع 26 ألف والباقي دين', status: 'active', createdAt: d(-20)
+    },
+    {
+      id: 's_2', invoiceNo: 'INV-2026-0002', date: d(-35), customerId: 'c_2',
+      items: [{ productId: 'p_3', productName: 'طقم عطر شرقي فاخر 100 مل', merchantId: 'm_2', ownershipType: 'consignment', qty: 1, unitSellPrice: 16500, unitCostPrice: 12000, lineTotal: 16500, lineCost: 12000, lineProfit: 4500 }],
+      currency: 'YER', exchangeRateAtTime: 1, subtotal: 16500, discount: 0, totalAmount: 16500, totalCost: 12000, totalProfit: 4500,
+      paymentType: 'credit', paidAmount: 0, remainingAmount: 16500, dueDate: d(-28), installmentsCount: 1, notes: 'آجل بالكامل', status: 'active', createdAt: d(-35)
+    },
+    {
+      id: 's_3', invoiceNo: 'INV-2026-0003', date: d(-2), customerId: 'c_3',
+      items: [{ productId: 'p_4', productName: 'طقم حافظات طعام حرارية 4 قطع', merchantId: null, ownershipType: 'owned', qty: 2, unitSellPrice: 19000, unitCostPrice: 14000, lineTotal: 38000, lineCost: 28000, lineProfit: 10000 }],
+      currency: 'YER', exchangeRateAtTime: 1, subtotal: 38000, discount: 0, totalAmount: 38000, totalCost: 28000, totalProfit: 10000,
+      paymentType: 'cash', paidAmount: 38000, remainingAmount: 0, dueDate: d(-2), installmentsCount: 1, notes: 'بيع نقدي كامل', status: 'active', createdAt: d(-2)
+    },
+    {
+      id: 's_4', invoiceNo: 'INV-2026-0004', date: d(-6), customerId: 'c_4',
+      items: [{ productId: 'p_2', productName: 'سماعة بلوتوث لاسلكية برو', merchantId: 'm_1', ownershipType: 'consignment', qty: 3, unitSellPrice: 13000, unitCostPrice: 9500, lineTotal: 39000, lineCost: 28500, lineProfit: 10500 }],
+      currency: 'YER', exchangeRateAtTime: 1, subtotal: 39000, discount: 0, totalAmount: 39000, totalCost: 28500, totalProfit: 10500,
+      paymentType: 'installment', paidAmount: 15000, remainingAmount: 24000, dueDate: d(1), installmentsCount: 3, notes: 'تقسيط على 3 دفعات', status: 'active', createdAt: d(-6)
+    }
+  ];
+
+  const purchases = [
+    {
+      id: 'pur_1', purchaseNo: 'PUR-2026-0001', date: d(-25), merchantId: 'm_3',
+      items: [
+        { productId: 'p_4', productName: 'طقم حافظات طعام حرارية 4 قطع', qty: 10, unitCostPrice: 14000, lineTotal: 140000 },
+        { productId: 'p_5', productName: 'شاحن متنقل 20000 مللي أمبير', qty: 8, unitCostPrice: 11000, lineTotal: 88000 }
+      ],
+      currency: 'YER', exchangeRateAtTime: 1, totalAmount: 228000, paidAmount: 150000, remainingAmount: 78000,
+      paymentType: 'partial', dueDate: d(5), notes: 'شراء جملة دفعة مقدمة 150 ألف', status: 'active', createdAt: d(-25)
+    }
+  ];
+
+  const payments = [
+    { id: 'pay_1', receiptNo: 'REC-2026-0001', direction: 'customer_in', partyId: 'c_1', date: d(-20), amount: 26000, currency: 'YER', exchangeRateAtTime: 1, cashboxId: 'cb_kuraimi', allocations: [{ invoiceId: 's_1', invoiceNo: 'INV-2026-0001', amountApplied: 26000 }], notes: 'دفعة مقدمة عند الشراء', idempotencyKey: 'demo_1', createdAt: d(-20) },
+    { id: 'pay_2', receiptNo: 'REC-2026-0002', direction: 'customer_in', partyId: 'c_3', date: d(-2), amount: 38000, currency: 'YER', exchangeRateAtTime: 1, cashboxId: 'cb_cash', allocations: [{ invoiceId: 's_3', invoiceNo: 'INV-2026-0003', amountApplied: 38000 }], notes: 'سداد نقدي كامل', idempotencyKey: 'demo_2', createdAt: d(-2) },
+    { id: 'pay_3', receiptNo: 'REC-2026-0003', direction: 'customer_in', partyId: 'c_4', date: d(-6), amount: 15000, currency: 'YER', exchangeRateAtTime: 1, cashboxId: 'cb_omqi', allocations: [{ invoiceId: 's_4', invoiceNo: 'INV-2026-0004', amountApplied: 15000 }], notes: 'القسط الأول', idempotencyKey: 'demo_3', createdAt: d(-6) },
+    { id: 'pay_4', receiptNo: 'PAY-2026-0001', direction: 'merchant_out', partyId: 'm_3', date: d(-25), amount: 150000, currency: 'YER', exchangeRateAtTime: 1, cashboxId: 'cb_kuraimi', allocations: [{ invoiceId: 'pur_1', invoiceNo: 'PUR-2026-0001', amountApplied: 150000 }], notes: 'دفعة أولى لمخازن الريان', idempotencyKey: 'demo_4', createdAt: d(-25) },
+    { id: 'pay_5', receiptNo: 'PAY-2026-0002', direction: 'merchant_out', partyId: 'm_1', date: d(-10), amount: 20000, currency: 'YER', exchangeRateAtTime: 1, cashboxId: 'cb_cash', allocations: [], notes: 'تسليم جزء من مستحقات معرض النور', idempotencyKey: 'demo_5', createdAt: d(-10) }
+  ];
+
+  const expenses = [
+    { id: 'exp_1', date: d(-5), category: 'إعلانات وتسويق', amount: 4500, currency: 'YER', exchangeRateAtTime: 1, cashboxId: 'cb_cash', description: 'ترويج حالات ومنشورات واتساب', createdAt: d(-5) },
+    { id: 'exp_2', date: d(-3), category: 'نقل وتوصيل', amount: 3000, currency: 'YER', exchangeRateAtTime: 1, cashboxId: 'cb_cash', description: 'توصيل طلبات للعملاء', createdAt: d(-3) },
+    { id: 'exp_3', date: d(-1), category: 'اتصالات وإنترنت', amount: 5000, currency: 'YER', exchangeRateAtTime: 1, cashboxId: 'cb_kuraimi', description: 'باقة إنترنت شهرية', createdAt: d(-1) }
+  ];
+
+  const ledger = [
+    { id: 'ldg_1', timestamp: d(-25), type: 'purchase_payment', refId: 'pur_1', cashboxId: 'cb_kuraimi', direction: 'out', amount: 150000, currency: 'YER', exchangeRateAtTime: 1, description: 'دفعة شراء PUR-2026-0001 - مخازن الريان' },
+    { id: 'ldg_2', timestamp: d(-20), type: 'sale_payment', refId: 's_1', cashboxId: 'cb_kuraimi', direction: 'in', amount: 26000, currency: 'YER', exchangeRateAtTime: 1, description: 'دفعة فاتورة INV-2026-0001 - سالم عوض باوزير' },
+    { id: 'ldg_3', timestamp: d(-10), type: 'merchant_settlement', refId: 'pay_5', cashboxId: 'cb_cash', direction: 'out', amount: 20000, currency: 'YER', exchangeRateAtTime: 1, description: 'تسليم مستحقات معرض النور للإلكترونيات' },
+    { id: 'ldg_4', timestamp: d(-6), type: 'sale_payment', refId: 's_4', cashboxId: 'cb_omqi', direction: 'in', amount: 15000, currency: 'YER', exchangeRateAtTime: 1, description: 'القسط الأول INV-2026-0004 - أحمد صالح بن محفوظ' },
+    { id: 'ldg_5', timestamp: d(-2), type: 'sale_payment', refId: 's_3', cashboxId: 'cb_cash', direction: 'in', amount: 38000, currency: 'YER', exchangeRateAtTime: 1, description: 'تحصيل نقدي INV-2026-0003 - عبدالله سعيد الكثيري' }
+  ];
+
+  return { merchants, products, customers, sales, purchases, payments, expenses, ledger };
+}
+
+/* ---------------- Pure Accounting & Debt Calculations (Per-Currency Segregated) ---------------- */
+const Accounting = {
+  toBase(amount, rateAtTime = 1) {
+    return Number(amount || 0) * Number(rateAtTime || 1);
+  },
+
+  addCur(map, cur, val) {
+    const c = cur || 'YER';
+    const v = Number(val || 0);
+    if (Math.abs(v) < 0.0001) return;
+    map[c] = (map[c] || 0) + v;
+  },
+
+  classifyDebt(invoice, reminderDays = 7, today = todayISO()) {
+    if (invoice.status === 'cancelled') return { code: 'cancelled', label: 'ملغاة', daysElapsed: 0, daysPastDue: 0 };
+    if (Number(invoice.remainingAmount) <= 0.001) return { code: 'paid', label: 'مسددة بالكامل', daysElapsed: 0, daysPastDue: 0 };
+
+    const daysElapsed = Math.max(0, daysBetween(invoice.date, today));
+    const effectiveDue = invoice.dueDate || (() => {
+      const dt = new Date(invoice.date + 'T00:00:00');
+      dt.setDate(dt.getDate() + Number(reminderDays || 7));
+      return dt.toISOString().slice(0, 10);
+    })();
+    const daysPastDue = daysBetween(effectiveDue, today);
+
+    if (daysPastDue > 30) return { code: 'over30', label: 'متأخرة +30 يوم', daysElapsed, daysPastDue };
+    if (daysPastDue > 14) return { code: 'over14', label: 'متأخرة +أسبوعين', daysElapsed, daysPastDue };
+    if (daysPastDue > 0 || daysElapsed > Number(reminderDays || 7)) return { code: 'overdue', label: 'تجاوزت الموعد', daysElapsed, daysPastDue: Math.max(1, daysPastDue) };
+    if (daysPastDue >= -2 || (Number(reminderDays) - daysElapsed) <= 2) return { code: 'upcoming', label: 'اقترب الموعد', daysElapsed, daysPastDue };
+    return { code: 'new', label: 'دين جديد', daysElapsed, daysPastDue };
+  },
+
+  computeCashboxBalancesByCur(cashbox, state) {
+    const bals = {};
+    const baseCur = state.settings?.baseCurrency || 'YER';
+    if (Number(cashbox.openingBalance || 0) !== 0) {
+      bals[baseCur] = Number(cashbox.openingBalance || 0);
+    }
+    state.payments.forEach(p => {
+      if (p.cashboxId === cashbox.id) {
+        const cur = p.currency || baseCur;
+        const amt = Number(p.amount || 0);
+        if (p.direction === 'customer_in') bals[cur] = (bals[cur] || 0) + amt;
+        else if (p.direction === 'merchant_out') bals[cur] = (bals[cur] || 0) - amt;
+      }
+    });
+    state.expenses.forEach(e => {
+      if (e.cashboxId === cashbox.id) {
+        const cur = e.currency || baseCur;
+        bals[cur] = (bals[cur] || 0) - Number(e.amount || 0);
+      }
+    });
+    return bals;
+  },
+
+  computeCashboxBalance(cashbox, state) {
+    const bals = this.computeCashboxBalancesByCur(cashbox, state);
+    return bals[state.settings?.baseCurrency || 'YER'] || 0;
+  },
+
+  computeCustomerSummary(customerId, state) {
+    const custSales = state.sales.filter(s => s.customerId === customerId && s.status !== 'cancelled');
+    const purchasesByCur = {}, paidByCur = {}, remainingByCur = {};
+    custSales.forEach(s => {
+      const c = s.currency || 'YER';
+      this.addCur(purchasesByCur, c, s.totalAmount);
+      this.addCur(paidByCur, c, s.paidAmount);
+      this.addCur(remainingByCur, c, s.remainingAmount);
+    });
+    const sortedDates = custSales.map(s => s.date).sort().reverse();
+    const lastPurchaseDate = sortedDates[0] || null;
+    const unpaidInvoices = custSales.filter(s => Number(s.remainingAmount) > 0.001);
+    const hasAnyDebt = Object.values(remainingByCur).some(v => v > 0.001);
+    return {
+      purchasesByCur, paidByCur, remainingByCur, hasAnyDebt,
+      totalPurchases: purchasesByCur[state.settings?.baseCurrency || 'YER'] || 0,
+      totalPaid: paidByCur[state.settings?.baseCurrency || 'YER'] || 0,
+      totalRemaining: remainingByCur[state.settings?.baseCurrency || 'YER'] || 0,
+      lastPurchaseDate, invoices: custSales, unpaidInvoices
+    };
+  },
+
+  computeMerchantSummary(merchantId, state, fromDate = null, toDate = null) {
+    const inRange = (dt) => (!fromDate || dt >= fromDate) && (!toDate || dt <= toDate);
+    const consignmentSalesByCur = {}, entitlementByCur = {}, collectedByCur = {}, commissionByCur = {};
+    const purchasesByCur = {}, paidToMerchantByCur = {}, balanceDueByCur = {};
+
+    state.sales.forEach(s => {
+      if (s.status === 'cancelled' || !inRange(s.date)) return;
+      const cur = s.currency || 'YER';
+      const ratioPaid = Number(s.totalAmount) > 0 ? Math.min(1, Number(s.paidAmount) / Number(s.totalAmount)) : 0;
+      (s.items || []).forEach(it => {
+        if (it.ownershipType === 'consignment' && it.merchantId === merchantId) {
+          this.addCur(consignmentSalesByCur, cur, it.lineTotal);
+          this.addCur(entitlementByCur, cur, it.lineCost);
+          this.addCur(collectedByCur, cur, Number(it.lineCost) * ratioPaid);
+          this.addCur(commissionByCur, cur, it.lineProfit);
+        }
+      });
+    });
+
+    state.purchases.filter(p => p.merchantId === merchantId && p.status !== 'cancelled' && inRange(p.date)).forEach(p => {
+      this.addCur(purchasesByCur, p.currency || 'YER', p.totalAmount);
+    });
+
+    state.payments.filter(p => p.direction === 'merchant_out' && p.partyId === merchantId && inRange(p.date)).forEach(p => {
+      this.addCur(paidToMerchantByCur, p.currency || 'YER', p.amount);
+    });
+
+    const allCurs = new Set([...Object.keys(entitlementByCur), ...Object.keys(purchasesByCur), ...Object.keys(paidToMerchantByCur)]);
+    allCurs.forEach(c => {
+      const owed = (entitlementByCur[c] || 0) + (purchasesByCur[c] || 0) - (paidToMerchantByCur[c] || 0);
+      if (Math.abs(owed) > 0.001) balanceDueByCur[c] = owed;
+    });
+
+    const baseCur = state.settings?.baseCurrency || 'YER';
+    return {
+      consignmentSalesByCur, entitlementByCur, collectedByCur, commissionByCur,
+      purchasesByCur, paidToMerchantByCur, balanceDueByCur,
+      totalConsignmentSales: consignmentSalesByCur[baseCur] || 0,
+      totalMerchantEntitlement: entitlementByCur[baseCur] || 0,
+      totalCollectedForMerchant: collectedByCur[baseCur] || 0,
+      totalCommissionEarned: commissionByCur[baseCur] || 0,
+      totalPurchasesBase: purchasesByCur[baseCur] || 0,
+      totalPaidToMerchant: paidToMerchantByCur[baseCur] || 0,
+      balanceDue: balanceDueByCur[baseCur] || 0
+    };
+  },
+
+  computeDashboardMetrics(state, fromDate = null, toDate = null) {
+    const inRange = (dt) => (!fromDate || dt >= fromDate) && (!toDate || dt <= toDate);
+    const today = todayISO();
+    const monthPrefix = today.slice(0, 7);
+
+    const todaySalesByCur = {}, monthSalesByCur = {}, totalSalesByCur = {};
+    const realizedGrossProfitByCur = {}, expectedUnrealizedProfitByCur = {};
+    const totalCustomerDebtByCur = {}, totalPurchasesByCur = {};
+    const totalCollectedByCur = {}, totalPaidMerchantsByCur = {}, totalExpensesByCur = {};
+    const totalCashBalanceByCur = {}, netRealizedProfitByCur = {}, netCashFlowByCur = {}, totalMerchantDueByCur = {};
+
+    state.sales.forEach(s => {
+      if (s.status === 'cancelled') return;
+      const cur = s.currency || 'YER';
+      const ratioPaid = Number(s.totalAmount) > 0 ? Math.min(1, Number(s.paidAmount) / Number(s.totalAmount)) : 0;
+
+      this.addCur(totalCustomerDebtByCur, cur, s.remainingAmount);
+      if (s.date === today) this.addCur(todaySalesByCur, cur, s.totalAmount);
+      if (s.date && s.date.startsWith(monthPrefix)) this.addCur(monthSalesByCur, cur, s.totalAmount);
+
+      if (inRange(s.date)) {
+        this.addCur(totalSalesByCur, cur, s.totalAmount);
+        this.addCur(realizedGrossProfitByCur, cur, Number(s.totalProfit) * ratioPaid);
+        this.addCur(expectedUnrealizedProfitByCur, cur, Number(s.totalProfit) * (1 - ratioPaid));
+      }
+    });
+
+    state.purchases.filter(p => p.status !== 'cancelled' && inRange(p.date)).forEach(p => {
+      this.addCur(totalPurchasesByCur, p.currency || 'YER', p.totalAmount);
+    });
+    state.payments.filter(p => p.direction === 'customer_in' && inRange(p.date)).forEach(p => {
+      this.addCur(totalCollectedByCur, p.currency || 'YER', p.amount);
+    });
+    state.payments.filter(p => p.direction === 'merchant_out' && inRange(p.date)).forEach(p => {
+      this.addCur(totalPaidMerchantsByCur, p.currency || 'YER', p.amount);
+    });
+    state.expenses.filter(e => inRange(e.date)).forEach(e => {
+      this.addCur(totalExpensesByCur, e.currency || 'YER', e.amount);
+    });
+
+    state.merchants.forEach(m => {
+      const ms = this.computeMerchantSummary(m.id, state);
+      Object.entries(ms.balanceDueByCur).forEach(([c, v]) => {
+        if (v > 0) this.addCur(totalMerchantDueByCur, c, v);
+      });
+    });
+
+    state.cashboxes.forEach(cb => {
+      const bals = this.computeCashboxBalancesByCur(cb, state);
+      Object.entries(bals).forEach(([c, v]) => this.addCur(totalCashBalanceByCur, c, v));
+    });
+
+    new Set([...Object.keys(realizedGrossProfitByCur), ...Object.keys(totalExpensesByCur)]).forEach(c => {
+      this.addCur(netRealizedProfitByCur, c, (realizedGrossProfitByCur[c] || 0) - (totalExpensesByCur[c] || 0));
+    });
+    new Set([...Object.keys(totalCollectedByCur), ...Object.keys(totalPaidMerchantsByCur), ...Object.keys(totalExpensesByCur)]).forEach(c => {
+      this.addCur(netCashFlowByCur, c, (totalCollectedByCur[c] || 0) - (totalPaidMerchantsByCur[c] || 0) - (totalExpensesByCur[c] || 0));
+    });
+
+    const baseCur = state.settings?.baseCurrency || 'YER';
+    return {
+      todaySalesByCur, monthSalesByCur, totalSalesByCur, totalPurchasesByCur,
+      totalCollectedByCur, totalPaidMerchantsByCur, totalCustomerDebtByCur, totalMerchantDueByCur,
+      realizedGrossProfitByCur, netRealizedProfitByCur, expectedUnrealizedProfitByCur,
+      totalExpensesByCur, totalCashBalanceByCur, netCashFlowByCur,
+      todaySales: todaySalesByCur[baseCur] || 0,
+      monthSales: monthSalesByCur[baseCur] || 0,
+      totalSales: totalSalesByCur[baseCur] || 0,
+      totalPurchases: totalPurchasesByCur[baseCur] || 0,
+      totalCollected: totalCollectedByCur[baseCur] || 0,
+      totalPaidMerchants: totalPaidMerchantsByCur[baseCur] || 0,
+      totalCustomerDebt: totalCustomerDebtByCur[baseCur] || 0,
+      totalMerchantDue: totalMerchantDueByCur[baseCur] || 0,
+      netRealizedProfit: netRealizedProfitByCur[baseCur] || 0,
+      expectedUnrealizedProfit: expectedUnrealizedProfitByCur[baseCur] || 0,
+      totalExpenses: totalExpensesByCur[baseCur] || 0,
+      totalCashBalance: totalCashBalanceByCur[baseCur] || 0,
+      netCashFlow: netCashFlowByCur[baseCur] || 0
+    };
+  }
+};
+
+/* ---------------- Application Controller ---------------- */
+const App = {
+  state: {
+    view: 'dashboard',
+    searchQuery: '',
+    settings: {
+      businessName: 'متجر الأمل للتجارة والتسويق',
+      baseCurrency: 'YER',
+      currencies: DEFAULT_CURRENCIES,
+      debtReminderDays: 7,
+      debtStatusColors: { ...DEFAULT_DEBT_COLORS },
+      messageTemplates: { ...DEFAULT_TEMPLATES },
+      darkMode: false,
+      pinEnabled: false,
+      pinHash: '',
+      isDemoData: true
+    },
+    merchants: [],
+    products: [],
+    customers: [],
+    sales: [],
+    purchases: [],
+    payments: [],
+    cashboxes: [],
+    expenses: [],
+    ledger: []
+  },
+  isSubmitting: false,
+
+  async init() {
+    await DB.init();
+    await this.loadAll();
+    if (this.state.settings.darkMode) document.documentElement.classList.add('dark');
+    if (this.state.settings.pinEnabled && this.state.settings.pinHash) {
+      document.getElementById('lock-screen').classList.add('active');
+    }
+    this.renderNav();
+    this.renderView();
+    this.checkDebtNotifications(false);
+    setInterval(() => this.checkDebtNotifications(false), 300000);
+  },
+
+  async loadAll() {
+    const savedSettings = await DB.getAll('settings');
+    if (savedSettings.length === 0) {
+      const demo = createDemoDataset();
+      await DB.put('settings', { key: 'config', value: this.state.settings });
+      for (const cb of DEFAULT_CASHBOXES) await DB.put('cashboxes', cb);
+      for (const m of demo.merchants) await DB.put('merchants', m);
+      for (const p of demo.products) await DB.put('products', p);
+      for (const c of demo.customers) await DB.put('customers', c);
+      for (const s of demo.sales) await DB.put('sales', s);
+      for (const pu of demo.purchases) await DB.put('purchases', pu);
+      for (const py of demo.payments) await DB.put('payments', py);
+      for (const ex of demo.expenses) await DB.put('expenses', ex);
+      for (const lg of demo.ledger) await DB.put('ledger', lg);
+    } else {
+      const cfg = savedSettings.find(x => x.key === 'config');
+      if (cfg && cfg.value) this.state.settings = { ...this.state.settings, ...cfg.value };
+    }
+
+    for (const store of ['merchants', 'products', 'customers', 'sales', 'purchases', 'payments', 'cashboxes', 'expenses', 'ledger']) {
+      this.state[store] = await DB.getAll(store);
+    }
+    if (this.state.cashboxes.length === 0) {
+      for (const cb of DEFAULT_CASHBOXES) await DB.put('cashboxes', cb);
+      this.state.cashboxes = [...DEFAULT_CASHBOXES];
+    }
+    document.getElementById('sidebar-biz-name').textContent = this.state.settings.businessName || 'التاجر الذكي';
+  },
+
+  async saveSettings() {
+    await DB.put('settings', { key: 'config', value: this.state.settings });
+    document.getElementById('sidebar-biz-name').textContent = this.state.settings.businessName || 'التاجر الذكي';
+  },
+
+  toast(msg, type = 'success') {
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.textContent = msg;
+    document.getElementById('toast-container').appendChild(el);
+    setTimeout(() => el.remove(), 3400);
+  },
+
+  toggleSidebar(open) {
+    document.getElementById('sidebar').classList.toggle('open', open);
+    document.getElementById('sidebar-overlay').classList.toggle('open', open);
+  },
+
+  async toggleDarkMode() {
+    this.state.settings.darkMode = !this.state.settings.darkMode;
+    document.documentElement.classList.toggle('dark', this.state.settings.darkMode);
+    await this.saveSettings();
+  },
+
+  async unlock() {
+    const val = document.getElementById('lock-pin-input').value;
+    const h = await hashPIN(val);
+    if (h === this.state.settings.pinHash) {
+      document.getElementById('lock-screen').classList.remove('active');
+      document.getElementById('lock-pin-input').value = '';
+      document.getElementById('lock-error').style.display = 'none';
+    } else {
+      const err = document.getElementById('lock-error');
+      err.textContent = 'رمز الحماية غير صحيح!';
+      err.style.display = 'block';
+    }
+  },
+
+  getOverdueInvoices() {
+    const days = this.state.settings.debtReminderDays;
+    return this.state.sales
+      .filter(s => s.status !== 'cancelled' && Number(s.remainingAmount) > 0.001)
+      .map(s => ({ invoice: s, debt: Accounting.classifyDebt(s, days) }))
+      .filter(x => ['upcoming', 'overdue', 'over14', 'over30'].includes(x.debt.code))
+      .sort((a, b) => b.debt.daysPastDue - a.debt.daysPastDue);
+  },
+
+  checkDebtNotifications(showToastIfEmpty = false) {
+    const overdue = this.getOverdueInvoices().filter(x => x.debt.code !== 'upcoming');
+    const dot = document.getElementById('notif-dot');
+    if (dot) dot.style.display = overdue.length > 0 ? 'block' : 'none';
+    if (overdue.length > 0 && 'Notification' in window && Notification.permission === 'granted') {
+      try {
+        new Notification('تنبيه ديون متأخرة - التاجر الذكي', {
+          body: `يوجد ${overdue.length} فاتورة متأخرة عن السداد. يرجى مراجعة قائمة التحصيلات.`
+        });
+      } catch(_) {}
+    } else if (showToastIfEmpty && overdue.length === 0) {
+      this.toast('لا توجد ديون متأخرة حالياً');
+    }
+  },
+
+  toggleNotifications() {
+    const list = this.getOverdueInvoices();
+    let html = `<div style="margin-bottom:0.85rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+      <span style="font-size:0.85rem;color:var(--text-muted);">فترة التذكير الحالية: <strong>${this.state.settings.debtReminderDays} يوم</strong></span>
+      <button class="btn btn-secondary btn-sm" onclick="App.requestBrowserNotifs()">تفعيل إشعارات الجهاز</button>
+    </div>`;
+    if (list.length === 0) {
+      html += `<p style="text-align:center;padding:1.5rem;color:var(--text-muted);">جميع الفواتير منتظمة ولا توجد ديون متأخرة.</p>`;
+    } else {
+      html += `<div style="display:flex;flex-direction:column;gap:0.55rem;">`;
+      list.forEach(({ invoice, debt }) => {
+        const cust = this.state.customers.find(c => c.id === invoice.customerId);
+        const col = this.state.settings.debtStatusColors[debt.code] || '#ef4444';
+        html += `<div style="border:1px solid var(--border);border-right:4px solid ${col};border-radius:8px;padding:0.7rem;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+          <div>
+            <div style="font-weight:700;">${escapeHTML(cust?.name || 'عميل')} <span style="font-size:0.78rem;color:var(--text-muted);">(${escapeHTML(invoice.invoiceNo)})</span></div>
+            <div style="font-size:0.8rem;color:var(--text-muted);">المتبقي: <strong>${formatNum(invoice.remainingAmount)} ${escapeHTML(invoice.currency)}</strong> | مضى ${debt.daysElapsed} يوم</div>
+          </div>
+          <div style="display:flex;gap:0.4rem;">
+            <button class="btn btn-success btn-sm" onclick="App.closeModal();App.openWhatsAppModal('${invoice.customerId}','${invoice.id}')">واتساب</button>
+            <button class="btn btn-primary btn-sm" onclick="App.closeModal();App.openCollectionModal('${invoice.customerId}')">تحصيل</button>
+          </div>
+        </div>`;
+      });
+      html += `</div>`;
+    }
+    this.openModal('تنبيهات الديون الذكية', html, `<button class="btn btn-secondary" onclick="App.closeModal()">إغلاق</button>`);
+  },
+
+  async requestBrowserNotifs() {
+    if (!('Notification' in window)) {
+      this.toast('المتصفح لا يدعم الإشعارات المحلية', 'error');
+      return;
+    }
+    const res = await Notification.requestPermission();
+    if (res === 'granted') {
+      this.toast('تم تفعيل إشعارات الجهاز بنجاح');
+      this.checkDebtNotifications(false);
+    } else {
+      this.toast('لم يتم السماح بالإشعارات', 'error');
+    }
+  },
+
+  setView(view) {
+    this.state.view = view;
+    this.toggleSidebar(false);
+    this.renderNav();
+    this.renderView();
+  },
+
+  handleGlobalSearch(q) {
+    this.state.searchQuery = q.trim().toLowerCase();
+    this.renderView();
+  },
+
+  renderNav() {
+    const overdueCount = this.getOverdueInvoices().filter(x => x.debt.code !== 'upcoming').length;
+    const items = [
+      { id: 'dashboard', label: 'لوحة التحكم', icon: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>' },
+      { id: 'sales', label: 'المبيعات والفواتير', icon: '<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/>' },
+      { id: 'customers', label: 'العملاء والديون', badge: overdueCount, icon: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/>' },
+      { id: 'collections', label: 'التحصيلات والتسديدات', icon: '<polyline points="20 6 9 17 4 12"/>' },
+      { id: 'merchants', label: 'التجار والموردون', icon: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>' },
+      { id: 'products', label: 'المنتجات والبضائع', icon: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>' },
+      { id: 'purchases', label: 'المشتريات', icon: '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>' },
+      { id: 'treasury', label: 'الصندوق والحسابات', icon: '<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>' },
+      { id: 'expenses', label: 'المصروفات', icon: '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>' },
+      { id: 'reports', label: 'التقارير وكشوف الحساب', icon: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>' },
+      { id: 'settings', label: 'الإعدادات والأمان', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>' }
+    ];
+
+    document.getElementById('nav-list').innerHTML = items.map(it => `
+      <button class="nav-item ${this.state.view === it.id ? 'active' : ''}" onclick="App.setView('${it.id}')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${it.icon}</svg>
+        <span>${it.label}</span>
+        ${it.badge ? `<span class="nav-badge">${it.badge}</span>` : ''}
+      </button>
+    `).join('');
+  },
+
+  openModal(title, bodyHTML, footerHTML = '', large = false) {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-body').innerHTML = bodyHTML;
+    document.getElementById('modal-footer').innerHTML = footerHTML;
+    document.getElementById('modal-box').classList.toggle('modal-lg', large);
+    document.getElementById('modal-backdrop').classList.add('open');
+  },
+
+  closeModal() {
+    document.getElementById('modal-backdrop').classList.remove('open');
+  },
+
+  formatCurMap(map, zeroFallback = true) {
+    const entries = Object.entries(map || {}).filter(([, v]) => Math.abs(v) > 0.001);
+    if (entries.length === 0) return zeroFallback ? `0 ${this.getCurrencySymbol(this.state.settings.baseCurrency)}` : '0';
+    return entries.map(([c, v]) => `${formatNum(v)} ${this.getCurrencySymbol(c)}`).join(' | ');
+  },
+
+  getCurrencySymbol(code) {
+    const c = this.state.settings.currencies.find(x => x.code === code);
+    return c ? c.symbol : code;
+  },
+
+  getCurrencyRate(code) {
+    const c = this.state.settings.currencies.find(x => x.code === code);
+    return c ? Number(c.rateToBase || 1) : 1;
+  },
+
+  renderView() {
+    const container = document.getElementById('main-content');
+    const demoBanner = this.state.settings.isDemoData ? `
+      <div class="demo-banner no-print">
+        <span><strong>وضع البيانات التجريبية:</strong> يمكنك تجربة جميع العمليات بحرية، وعندما تكون جاهزاً للعمل الفعلي اضغط لحذف البيانات التجريبية.</span>
+        <button class="btn btn-warning btn-sm" onclick="App.confirmClearDemo()">حذف البيانات التجريبية والبدء من الصفر</button>
+      </div>` : '';
+
+    let html = demoBanner;
+    switch (this.state.view) {
+      case 'dashboard': html += this.viewDashboard(); break;
+      case 'sales': html += this.viewSales(); break;
+      case 'customers': html += this.viewCustomers(); break;
+      case 'collections': html += this.viewCollections(); break;
+      case 'merchants': html += this.viewMerchants(); break;
+      case 'products': html += this.viewProducts(); break;
+      case 'purchases': html += this.viewPurchases(); break;
+      case 'treasury': html += this.viewTreasury(); break;
+      case 'expenses': html += this.viewExpenses(); break;
+      case 'reports': html += this.viewReports(); break;
+      case 'settings': html += this.viewSettings(); break;
+    }
+    container.innerHTML = html;
+  },
+
+  /* ==================== VIEW: DASHBOARD ==================== */
+  viewDashboard() {
+    const m = Accounting.computeDashboardMetrics(this.state);
+    const baseSym = this.getCurrencySymbol(this.state.settings.baseCurrency);
+    const overdue = this.getOverdueInvoices();
+
+    return `
+      <div class="card-header" style="margin-bottom:1rem;">
+        <div>
+          <h1 style="font-size:1.35rem;font-weight:800;">لوحة التحكم المالية والتجارية</h1>
+          <p style="font-size:0.84rem;color:var(--text-muted);">ملخص فوري ودقيق لحركة البيع والديون والصندوق لكل عملة بشكل مستقل دون خلط</p>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="App.openSaleModal()">+ فاتورة بيع</button>
+          <button class="btn btn-secondary" onclick="App.openPurchaseModal()">+ فاتورة شراء</button>
+          <button class="btn btn-secondary" onclick="App.openExpenseModal()">+ مصروف</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label"><span>الرصيد النقدي الفعلي (الصندوق)</span><span class="badge badge-success">كاش فعلي</span></div>
+          <div class="kpi-val" style="color:var(--success);">${this.formatCurMap(m.totalCashBalanceByCur)}</div>
+          <div class="kpi-sub">لا يشمل الديون غير المحصلة</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><span>مبيعات اليوم / الشهر</span><span class="badge badge-info">نشاط</span></div>
+          <div class="kpi-val">${this.formatCurMap(m.todaySalesByCur)}</div>
+          <div class="kpi-sub">مبيعات الشهر: ${this.formatCurMap(m.monthSalesByCur)}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><span>إجمالي ديون العملاء</span><span class="badge badge-warning">مستحق لي</span></div>
+          <div class="kpi-val" style="color:var(--warning);">${this.formatCurMap(m.totalCustomerDebtByCur)}</div>
+          <div class="kpi-sub">المحصل: ${this.formatCurMap(m.totalCollectedByCur)}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><span>مستحقات التجار والموردين</span><span class="badge badge-danger">مستحق عليّ</span></div>
+          <div class="kpi-val" style="color:var(--danger);">${this.formatCurMap(m.totalMerchantDueByCur)}</div>
+          <div class="kpi-sub">المدفوع للتجار: ${this.formatCurMap(m.totalPaidMerchantsByCur)}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><span>صافي الأرباح المحققة</span><span class="badge badge-success">محقق</span></div>
+          <div class="kpi-val" style="color:var(--primary);">${this.formatCurMap(m.netRealizedProfitByCur)}</div>
+          <div class="kpi-sub">ربح متوقع من الآجل: ${this.formatCurMap(m.expectedUnrealizedProfitByCur)}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label"><span>المصروفات التشغيلية</span><span class="badge badge-neutral">صرف</span></div>
+          <div class="kpi-val">${this.formatCurMap(m.totalExpensesByCur)}</div>
+          <div class="kpi-sub">صافي التدفق النقدي: ${this.formatCurMap(m.netCashFlowByCur)}</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">العملاء المتأخرون ومستحقو التذكير (${overdue.length})</div>
+            <button class="btn btn-secondary btn-sm" onclick="App.setView('customers')">عرض الكل</button>
+          </div>
+          ${overdue.length === 0 ? `<p style="color:var(--text-muted);text-align:center;padding:1.5rem;">لا توجد ديون متأخرة حالياً</p>` : `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>العميل</th><th>الفاتورة</th><th>المتبقي</th><th>التأخير</th><th>إجراء سريع</th></tr></thead>
+              <tbody>
+                ${overdue.slice(0, 6).map(({ invoice, debt }) => {
+                  const cust = this.state.customers.find(c => c.id === invoice.customerId);
+                  const col = this.state.settings.debtStatusColors[debt.code] || '#f97316';
+                  return `<tr>
+                    <td><strong>${escapeHTML(cust?.name || 'عميل')}</strong></td>
+                    <td>${escapeHTML(invoice.invoiceNo)}</td>
+                    <td><strong>${formatNum(invoice.remainingAmount)} ${this.getCurrencySymbol(invoice.currency)}</strong></td>
+                    <td><span class="badge" style="background:${col}20;color:${col};">${debt.label} (${debt.daysElapsed} يوم)</span></td>
+                    <td style="white-space:nowrap;">
+                      <button class="btn btn-success btn-sm" onclick="App.openWhatsAppModal('${invoice.customerId}','${invoice.id}')">واتساب</button>
+                      <button class="btn btn-primary btn-sm" onclick="App.openCollectionModal('${invoice.customerId}')">تحصيل</button>
+                    </td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>`}
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">أرصدة الصناديق ووسائل الدفع</div>
+            <button class="btn btn-secondary btn-sm" onclick="App.setView('treasury')">تفاصيل الصندوق</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:0.65rem;">
+            ${this.state.cashboxes.map(cb => {
+              const bals = Accounting.computeCashboxBalancesByCur(cb, this.state);
+              const bal = bals[this.state.settings.baseCurrency] || 0;
+              const pct = m.totalCashBalance > 0 ? Math.max(4, Math.min(100, Math.round((bal / m.totalCashBalance) * 100))) : 0;
+              return `<div>
+                <div style="display:flex;justify-content:space-between;font-size:0.86rem;margin-bottom:0.25rem;gap:0.5rem;">
+                  <span style="font-weight:600;">${escapeHTML(cb.name)}</span>
+                  <strong>${this.formatCurMap(bals)}</strong>
+                </div>
+                <div style="height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden;">
+                  <div style="height:100%;width:${pct}%;background:var(--primary);border-radius:99px;"></div>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  },
+
+  /* ==================== VIEW: SALES ==================== */
+  viewSales() {
+    const q = this.state.searchQuery;
+    const rows = this.state.sales.filter(s => {
+      const cust = this.state.customers.find(c => c.id === s.customerId);
+      const text = `${s.invoiceNo} ${cust?.name || ''} ${cust?.phone || ''} ${s.items.map(i => i.productName).join(' ')}`.toLowerCase();
+      return !q || text.includes(q);
+    }).sort((a, b) => b.date.localeCompare(a.date));
+
+    const payLabels = { cash: 'نقدي كامل', credit: 'آجل', partial: 'دفعة مقدمة', installment: 'تقسيط' };
+
+    return `
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">سجل المبيعات والفواتير (${rows.length})</div>
+          <button class="btn btn-primary" onclick="App.openSaleModal()">+ تسجيل عملية بيع جديدة</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>رقم الفاتورة</th><th>التاريخ</th><th>العميل</th><th>المنتجات</th><th>الطريقة</th>
+                <th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th><th>الربح/العمولة</th><th>الحالة</th><th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.length === 0 ? `<tr><td colspan="11" style="text-align:center;color:var(--text-muted);">لا توجد فواتير مطابقة</td></tr>` : rows.map(s => {
+                const cust = this.state.customers.find(c => c.id === s.customerId);
+                const sym = this.getCurrencySymbol(s.currency);
+                const debt = Accounting.classifyDebt(s, this.state.settings.debtReminderDays);
+                const col = s.status === 'cancelled' ? '#64748b' : (this.state.settings.debtStatusColors[debt.code] || '#3b82f6');
+                return `<tr>
+                  <td><strong>${escapeHTML(s.invoiceNo)}</strong></td>
+                  <td>${escapeHTML(s.date)}</td>
+                  <td>${escapeHTML(cust?.name || 'عميل')}</td>
+                  <td>${escapeHTML(s.items.map(i => `${i.productName} (${i.qty})`).join('، '))}</td>
+                  <td><span class="badge badge-neutral">${payLabels[s.paymentType] || s.paymentType}</span></td>
+                  <td><strong>${formatNum(s.totalAmount)} ${sym}</strong></td>
+                  <td style="color:var(--success);">${formatNum(s.paidAmount)} ${sym}</td>
+                  <td style="color:${s.remainingAmount > 0 ? 'var(--danger)' : 'var(--text-muted)'};font-weight:700;">${formatNum(s.remainingAmount)} ${sym}</td>
+                  <td>${formatNum(s.totalProfit)} ${sym}</td>
+                  <td><span class="badge" style="background:${col}20;color:${col};">${debt.label}</span></td>
+                  <td style="white-space:nowrap;">
+                    <button class="btn btn-secondary btn-sm" onclick="App.printInvoice('${s.id}')">طباعة</button>
+                    ${s.status !== 'cancelled' && s.remainingAmount > 0 ? `<button class="btn btn-primary btn-sm" onclick="App.openCollectionModal('${s.customerId}')">سداد</button>` : ''}
+                    ${s.status !== 'cancelled' ? `<button class="btn btn-danger btn-sm" onclick="App.cancelSaleInvoice('${s.id}')">إلغاء</button>` : ''}
+                  </td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  },
+
+  /* ==================== VIEW: CUSTOMERS & DEBTS ==================== */
+  viewCustomers() {
+    const q = this.state.searchQuery;
+    const rows = this.state.customers.filter(c => {
+      return !q || `${c.name} ${c.phone} ${c.address}`.toLowerCase().includes(q);
+    });
+    const baseSym = this.getCurrencySymbol(this.state.settings.baseCurrency);
+
+    return `
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">إدارة العملاء والديون (${rows.length})</div>
+          <button class="btn btn-primary" onclick="App.openCustomerModal()">+ إضافة عميل جديد</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>العميل</th><th>الهاتف</th><th>إجمالي المشتريات</th><th>المسدد</th><th>الديون المتبقية</th><th>آخر شراء</th><th>إجراءات</th></tr>
+            </thead>
+            <tbody>
+              ${rows.map(c => {
+                const sum = Accounting.computeCustomerSummary(c.id, this.state);
+                return `<tr>
+                  <td><strong>${escapeHTML(c.name)}</strong><div style="font-size:0.75rem;color:var(--text-muted);">${escapeHTML(c.address || '')}</div></td>
+                  <td>${escapeHTML(c.phone)}</td>
+                  <td>${this.formatCurMap(sum.purchasesByCur)}</td>
+                  <td style="color:var(--success);">${this.formatCurMap(sum.paidByCur)}</td>
+                  <td style="color:${sum.hasAnyDebt ? 'var(--danger)' : 'var(--success)'};font-weight:800;">${this.formatCurMap(sum.remainingByCur)}</td>
+                  <td>${sum.lastPurchaseDate || '—'}</td>
+                  <td style="white-space:nowrap;">
+                    <button class="btn btn-primary btn-sm" onclick="App.openCustomerAccount('${c.id}')">فتح الحساب</button>
+                    <button class="btn btn-success btn-sm" onclick="App.openWhatsAppModal('${c.id}')">واتساب</button>
+                    <button class="btn btn-secondary btn-sm" onclick="App.openCustomerModal('${c.id}')">تعديل</button>
+                  </td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  },
+
+  /* ==================== VIEW: COLLECTIONS & PAYMENTS ==================== */
+  viewCollections() {
+    const rows = [...this.state.payments].sort((a, b) => b.date.localeCompare(a.date));
+    return `
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">سجل التحصيلات والتسديدات (${rows.length})</div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="App.openCollectionModal()">+ تحصيل من عميل</button>
+            <button class="btn btn-secondary" onclick="App.openMerchantPayoutModal()">+ تسليم مبلغ لتاجر</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>رقم السند</th><th>النوع</th><th>الطرف</th><th>التاريخ</th><th>المبلغ</th><th>الوسيلة/الصندوق</th><th>ملاحظات</th><th>إجراء</th></tr>
+            </thead>
+            <tbody>
+              ${rows.map(p => {
+                const isIn = p.direction === 'customer_in';
+                const party = isIn ? this.state.customers.find(c => c.id === p.partyId) : this.state.merchants.find(m => m.id === p.partyId);
+                const cb = this.state.cashboxes.find(x => x.id === p.cashboxId);
+                return `<tr>
+                  <td><strong>${escapeHTML(p.receiptNo)}</strong></td>
+                  <td><span class="badge ${isIn ? 'badge-success' : 'badge-warning'}">${isIn ? 'تحصيل من عميل' : 'تسليم لتاجر'}</span></td>
+                  <td>${escapeHTML(party?.name || 'غير محدد')}</td>
+                  <td>${escapeHTML(p.date)}</td>
+                  <td><strong>${formatNum(p.amount)} ${this.getCurrencySymbol(p.currency)}</strong></td>
+                  <td>${escapeHTML(cb?.name || '')}</td>
+                  <td>${escapeHTML(p.notes || '')}</td>
+                  <td><button class="btn btn-secondary btn-sm" onclick="App.printReceipt('${p.id}')">طباعة إيصال</button></td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  },
+
+  /* ==================== VIEW: MERCHANTS ==================== */
+  viewMerchants() {
+    const baseSym = this.getCurrencySymbol(this.state.settings.baseCurrency);
+    return `
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">إدارة التجار والموردين (${this.state.merchants.length})</div>
+          <button class="btn btn-primary" onclick="App.openMerchantModal()">+ إضافة تاجر / مورد</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>التاجر</th><th>الهاتف</th><th>مبيعات بضائعه</th><th>المحصل لصالحه</th><th>المشتريات منه</th><th>المسلم له</th><th>الرصيد المتبقي</th><th>إجراءات</th></tr>
+            </thead>
+            <tbody>
+              ${this.state.merchants.map(m => {
+                const ms = Accounting.computeMerchantSummary(m.id, this.state);
+                return `<tr>
+                  <td><strong>${escapeHTML(m.name)}</strong><div style="font-size:0.75rem;color:var(--text-muted);">${escapeHTML(m.address || '')}</div></td>
+                  <td>${escapeHTML(m.phone)}</td>
+                  <td>${this.formatCurMap(ms.consignmentSalesByCur)}</td>
+                  <td style="color:var(--info);">${this.formatCurMap(ms.collectedByCur)}</td>
+                  <td>${this.formatCurMap(ms.purchasesByCur)}</td>
+                  <td style="color:var(--success);">${this.formatCurMap(ms.paidToMerchantByCur)}</td>
+                  <td style="font-weight:800;">${this.formatCurMap(ms.balanceDueByCur)}</td>
+                  <td style="white-space:nowrap;">
+                    <button class="btn btn-primary btn-sm" onclick="App.openMerchantStatement('${m.id}')">كشف حساب</button>
+                    <button class="btn btn-success btn-sm" onclick="App.openMerchantPayoutModal('${m.id}')">تسليم مبلغ</button>
+                    <button class="btn btn-secondary btn-sm" onclick="App.openMerchantModal('${m.id}')">تعديل</button>
+                  </td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  },
+
+  /* ==================== VIEW: PRODUCTS ==================== */
+  viewProducts() {
+    const q = this.state.searchQuery;
+    const rows = this.state.products.filter(p => !q || `${p.name} ${p.category} ${p.description}`.toLowerCase().includes(q));
+    return `
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">قاعدة بيانات المنتجات والبضائع (${rows.length})</div>
+          <button class="btn btn-primary" onclick="App.openProductModal()">+ إضافة منتج جديد</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>المنتج</th><th>النوع</th><th>التاجر/المورد</th><th>التصنيف</th><th>سعر الشراء</th><th>سعر البيع</th><th>الربح/العمولة</th><th>إجراءات</th></tr>
+            </thead>
+            <tbody>
+              ${rows.map(p => {
+                const merch = this.state.merchants.find(m => m.id === p.merchantId);
+                const sym = this.getCurrencySymbol(p.currency);
+                const profit = Number(p.sellPrice) - Number(p.costPrice);
+                const thumb = p.imageData
+                  ? `<img src="${p.imageData}" class="prod-thumb" alt="" />`
+                  : `<div class="prod-thumb"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>`;
+                return `<tr>
+                  <td>
+                    <div style="display:flex;align-items:center;gap:0.6rem;">
+                      ${thumb}
+                      <div><strong>${escapeHTML(p.name)}</strong><div style="font-size:0.75rem;color:var(--text-muted);">${escapeHTML(p.description || '')}</div></div>
+                    </div>
+                  </td>
+                  <td><span class="badge ${p.ownershipType === 'owned' ? 'badge-info' : 'badge-warning'}">${p.ownershipType === 'owned' ? 'مملوكة لي' : 'تاجر بالعمولة'}</span></td>
+                  <td>${escapeHTML(merch?.name || 'مخزوني الخاص')}</td>
+                  <td>${escapeHTML(p.category || 'عام')}</td>
+                  <td>${formatNum(p.costPrice)} ${sym}</td>
+                  <td><strong>${formatNum(p.sellPrice)} ${sym}</strong></td>
+                  <td style="color:var(--success);font-weight:700;">${formatNum(profit)} ${sym}</td>
+                  <td style="white-space:nowrap;">
+                    <button class="btn btn-secondary btn-sm" onclick="App.openProductModal('${p.id}')">تعديل</button>
+                    <button class="btn btn-danger btn-sm" onclick="App.deleteProduct('${p.id}')">حذف</button>
+                  </td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  },
+
+  /* ==================== VIEW: PURCHASES ==================== */
+  viewPurchases() {
+    const rows = [...this.state.purchases].sort((a, b) => b.date.localeCompare(a.date));
+    return `
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">إدارة المشتريات من الموردين (${rows.length})</div>
+          <button class="btn btn-primary" onclick="App.openPurchaseModal()">+ فاتورة شراء جديدة</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>رقم الشراء</th><th>التاريخ</th><th>المورد/التاجر</th><th>الأصناف</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th><th>الاستحقاق</th></tr></thead>
+            <tbody>
+              ${rows.map(p => {
+                const m = this.state.merchants.find(x => x.id === p.merchantId);
+                const sym = this.getCurrencySymbol(p.currency);
+                return `<tr>
+                  <td><strong>${escapeHTML(p.purchaseNo)}</strong></td>
+                  <td>${escapeHTML(p.date)}</td>
+                  <td>${escapeHTML(m?.name || 'مورد')}</td>
+                  <td>${escapeHTML(p.items.map(i => `${i.productName} (${i.qty})`).join('، '))}</td>
+                  <td><strong>${formatNum(p.totalAmount)} ${sym}</strong></td>
+                  <td style="color:var(--success);">${formatNum(p.paidAmount)} ${sym}</td>
+                  <td style="color:${p.remainingAmount > 0 ? 'var(--danger)' : 'var(--text-muted)'};font-weight:700;">${formatNum(p.remainingAmount)} ${sym}</td>
+                  <td>${escapeHTML(p.dueDate || '—')}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  },
+
+  /* ==================== VIEW: TREASURY ==================== */
+  viewTreasury() {
+    const baseSym = this.getCurrencySymbol(this.state.settings.baseCurrency);
+    const total = this.state.cashboxes.reduce((a, cb) => a + Accounting.computeCashboxBalance(cb, this.state), 0);
+    return `
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="card-header">
+          <div class="card-title">إدارة الصندوق ووسائل الدفع</div>
+          <button class="btn btn-primary" onclick="App.openAddCashboxModal()">+ إضافة وسيلة دفع / صراف</button>
+        </div>
+        <div class="kpi-grid">
+          ${this.state.cashboxes.map(cb => {
+            const bal = Accounting.computeCashboxBalance(cb, this.state);
+            return `<div class="kpi-card">
+              <div class="kpi-label"><span>${escapeHTML(cb.name)}</span><span class="badge badge-info">رصيد فعلي</span></div>
+              <div class="kpi-val" style="color:var(--primary);">${this.formatCurMap(Accounting.computeCashboxBalancesByCur(cb, this.state))}</div>
+              <div class="kpi-sub">رصيد افتتاحي: ${formatNum(cb.openingBalance)} ${baseSym}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">سجل الحركات المالية والتدقيق (Audit Ledger)</div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>التاريخ</th><th>البيان</th><th>الصندوق</th><th>الحركة</th><th>المبلغ</th></tr></thead>
+            <tbody>
+              ${[...this.state.ledger].reverse().slice(0, 40).map(l => {
+                const cb = this.state.cashboxes.find(x => x.id === l.cashboxId);
+                return `<tr>
+                  <td>${escapeHTML(l.timestamp)}</td>
+                  <td>${escapeHTML(l.description)}</td>
+                  <td>${escapeHTML(cb?.name || '—')}</td>
+                  <td><span class="badge ${l.direction === 'in' ? 'badge-success' : (l.direction === 'out' ? 'badge-danger' : 'badge-neutral')}">${l.direction === 'in' ? 'قبض (+)' : (l.direction === 'out' ? 'صرف (-)' : 'قيد')}</span></td>
+                  <td><strong>${formatNum(l.amount)} ${this.getCurrencySymbol(l.currency)}</strong></td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  },
+
+  /* ==================== VIEW: EXPENSES ==================== */
+  viewExpenses() {
+    const rows = [...this.state.expenses].sort((a, b) => b.date.localeCompare(a.date));
+    const total = rows.reduce((a, e) => a + Accounting.toBase(e.amount, e.exchangeRateAtTime), 0);
+    const baseSym = this.getCurrencySymbol(this.state.settings.baseCurrency);
+    return `
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">إدارة المصروفات اليومية</div>
+          <button class="btn btn-primary" onclick="App.openExpenseModal()">+ تسجيل مصروف</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>التاريخ</th><th>التصنيف</th><th>الوصف</th><th>الصندوق</th><th>المبلغ</th></tr></thead>
+            <tbody>
+              ${rows.map(e => {
+                const cb = this.state.cashboxes.find(x => x.id === e.cashboxId);
+                return `<tr>
+                  <td>${escapeHTML(e.date)}</td>
+                  <td><span class="badge badge-neutral">${escapeHTML(e.category)}</span></td>
+                  <td>${escapeHTML(e.description || '')}</td>
+                  <td>${escapeHTML(cb?.name || '')}</td>
+                  <td style="color:var(--danger);font-weight:700;">${formatNum(e.amount)} ${this.getCurrencySymbol(e.currency)}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  },
+
+  /* ==================== VIEW: REPORTS ==================== */
+  viewReports() {
+    const from = this._repFrom || '';
+    const to = this._repTo || '';
+    const m = Accounting.computeDashboardMetrics(this.state, from || null, to || null);
+    const baseSym = this.getCurrencySymbol(this.state.settings.baseCurrency);
+
+    return `
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="card-header">
+          <div class="card-title">التقارير والإحصائيات المالية</div>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" onclick="App.setReportPreset('today')">اليوم</button>
+            <button class="btn btn-secondary btn-sm" onclick="App.setReportPreset('week')">الأسبوع</button>
+            <button class="btn btn-secondary btn-sm" onclick="App.setReportPreset('month')">الشهر</button>
+            <button class="btn btn-secondary btn-sm" onclick="App.setReportPreset('year')">السنة</button>
+            <button class="btn btn-secondary btn-sm" onclick="App.setReportPreset('all')">الكل</button>
+            <button class="btn btn-primary btn-sm" onclick="App.exportSalesCSV()">تصدير Excel (CSV)</button>
+            <button class="btn btn-secondary btn-sm" onclick="window.print()">طباعة / PDF</button>
+          </div>
+        </div>
+        <div class="form-grid" style="margin-bottom:1rem;">
+          <div class="form-group"><label>من تاريخ</label><input type="date" value="${from}" onchange="App._repFrom=this.value;App.renderView()" /></div>
+          <div class="form-group"><label>إلى تاريخ</label><input type="date" value="${to}" onchange="App._repTo=this.value;App.renderView()" /></div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">إجمالي المبيعات (الفترة)</div><div class="kpi-val">${this.formatCurMap(m.totalSalesByCur)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">إجمالي المشتريات</div><div class="kpi-val">${this.formatCurMap(m.totalPurchasesByCur)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">المبالغ المحصلة</div><div class="kpi-val" style="color:var(--success);">${formatNum(m.totalCollected)} ${baseSym}</div></div>
+          <div class="kpi-card"><div class="kpi-label">المدفوع للتجار</div><div class="kpi-val">${formatNum(m.totalPaidMerchants)} ${baseSym}</div></div>
+          <div class="kpi-card"><div class="kpi-label">صافي الأرباح المحققة</div><div class="kpi-val" style="color:var(--primary);">${this.formatCurMap(m.netRealizedProfitByCur)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">الأرباح المتوقعة (آجل)</div><div class="kpi-val" style="color:var(--warning);">${formatNum(m.expectedUnrealizedProfit)} ${baseSym}</div></div>
+          <div class="kpi-card"><div class="kpi-label">المصروفات</div><div class="kpi-val" style="color:var(--danger);">${this.formatCurMap(m.totalExpensesByCur)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">صافي التدفق النقدي</div><div class="kpi-val">${formatNum(m.netCashFlow)} ${baseSym}</div></div>
+        </div>
+      </div>
+    `;
+  },
+
+  setReportPreset(p) {
+    const today = new Date();
+    const fmt = d => d.toISOString().slice(0, 10);
+    if (p === 'all') { this._repFrom = ''; this._repTo = ''; }
+    else if (p === 'today') { this._repFrom = fmt(today); this._repTo = fmt(today); }
+    else if (p === 'week') { const w = new Date(today); w.setDate(w.getDate() - 7); this._repFrom = fmt(w); this._repTo = fmt(today); }
+    else if (p === 'month') { this._repFrom = fmt(today).slice(0, 7) + '-01'; this._repTo = fmt(today); }
+    else if (p === 'year') { this._repFrom = fmt(today).slice(0, 4) + '-01-01'; this._repTo = fmt(today); }
+    this.renderView();
+  },
+
+  /* ==================== VIEW: SETTINGS & ABOUT ==================== */
+  viewSettings() {
+    const s = this.state.settings;
+    return `
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">إعدادات النشاط والتنبيهات</div></div>
+          <div style="display:flex;flex-direction:column;gap:0.85rem;">
+            <div class="form-group">
+              <label>اسم المتجر / النشاط التجاري</label>
+              <input type="text" id="set-biz-name" value="${escapeHTML(s.businessName)}" />
+            </div>
+            <div class="form-group">
+              <label>فترة التذكير بالديون (بالأيام)</label>
+              <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.35rem;">
+                ${[3, 7, 10, 15, 30].map(d => `<button class="btn ${s.debtReminderDays == d ? 'btn-primary' : 'btn-secondary'} btn-sm" onclick="document.getElementById('set-rem-days').value=${d}">${d} أيام</button>`).join('')}
+              </div>
+              <input type="number" id="set-rem-days" min="1" value="${s.debtReminderDays}" />
+            </div>
+            <div class="form-group">
+              <label>تخصيص ألوان حالات الديون</label>
+              <div class="grid-3">
+                <div><small>جديد</small><input type="color" id="col-new" value="${s.debtStatusColors.new}" /></div>
+                <div><small>اقترب الموعد</small><input type="color" id="col-upcoming" value="${s.debtStatusColors.upcoming}" /></div>
+                <div><small>تجاوز الموعد</small><input type="color" id="col-overdue" value="${s.debtStatusColors.overdue}" /></div>
+                <div><small>+أسبوعين</small><input type="color" id="col-over14" value="${s.debtStatusColors.over14}" /></div>
+                <div><small>+شهر</small><input type="color" id="col-over30" value="${s.debtStatusColors.over30}" /></div>
+                <div><small>مسدد</small><input type="color" id="col-paid" value="${s.debtStatusColors.paid}" /></div>
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="App.saveGeneralSettings()">حفظ الإعدادات</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">العملات وأسعار الصرف اليدوية</div></div>
+          <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.75rem;">تحديث سعر الصرف لا يغير أسعار الفواتير والعمليات القديمة المحفوظة.</p>
+          <div style="display:flex;flex-direction:column;gap:0.65rem;margin-bottom:0.85rem;">
+            ${s.currencies.map((c, idx) => `
+              <div style="display:flex;align-items:center;gap:0.5rem;">
+                <span style="min-width:110px;font-weight:700;">${escapeHTML(c.name)} (${c.code})</span>
+                <input type="number" step="0.01" id="cur-rate-${idx}" value="${c.rateToBase}" ${c.isBase ? 'disabled' : ''} />
+                <span style="font-size:0.8rem;color:var(--text-muted);">${c.isBase ? 'أساسية' : 'مقابل الأساسي'}</span>
+              </div>
+            `).join('')}
+          </div>
+          <button class="btn btn-primary" onclick="App.saveCurrencies()">تحديث أسعار الصرف</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">الأمان والنسخ الاحتياطي</div></div>
+          <div style="display:flex;flex-direction:column;gap:0.75rem;">
+            <div class="form-group">
+              <label>قفل التطبيق برمز حماية (PIN)</label>
+              <div style="display:flex;gap:0.5rem;">
+                <input type="password" id="set-pin" placeholder="${s.pinEnabled ? 'أدخل رمزاً جديداً لتغييره' : 'أدخل رمز حماية لتفعيله'}" />
+                <button class="btn btn-primary btn-sm" onclick="App.setPinLock()">حفظ الرمز</button>
+                ${s.pinEnabled ? `<button class="btn btn-danger btn-sm" onclick="App.disablePinLock()">تعطيل</button>` : ''}
+              </div>
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;padding-top:0.5rem;border-top:1px solid var(--border);">
+              <button class="btn btn-primary" onclick="App.exportBackupJSON()">تصدير نسخة احتياطية (JSON)</button>
+              <label class="btn btn-secondary" style="cursor:pointer;">
+                استعادة نسخة احتياطية
+                <input type="file" accept=".json" style="display:none;" onchange="App.importBackupJSON(this)" />
+              </label>
+              <button class="btn btn-danger" onclick="App.confirmClearDemo()">تصفير / حذف البيانات التجريبية</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">تعديل قوالب رسائل الواتساب</div></div>
+          <div style="display:flex;flex-direction:column;gap:0.65rem;">
+            <div class="form-group"><label>1. رسالة ودية ولطيفة</label><textarea id="tpl-friendly" rows="3">${escapeHTML(s.messageTemplates.friendly)}</textarea></div>
+            <div class="form-group"><label>2. رسالة تذكير رسمية</label><textarea id="tpl-formal" rows="3">${escapeHTML(s.messageTemplates.formal)}</textarea></div>
+            <div class="form-group"><label>3. رسالة أكثر حزماً</label><textarea id="tpl-firm" rows="3">${escapeHTML(s.messageTemplates.firm)}</textarea></div>
+            <div class="form-group"><label>4. رسالة شكر بعد السداد</label><textarea id="tpl-thanks" rows="2">${escapeHTML(s.messageTemplates.thanks)}</textarea></div>
+            <button class="btn btn-primary" onclick="App.saveMessageTemplates()">حفظ قوالب الرسائل</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">حول البرنامج</div></div>
+          <div style="display:flex;flex-direction:column;gap:0.5rem;font-size:0.92rem;">
+            <div><strong>نظام التاجر الذكي لإدارة التجارة والمبيعات والديون</strong></div>
+            <div>مصمم البرنامج: <strong>أبو مالك هاشم بلقصير الحضرمي</strong></div>
+            <div>جوال / واتساب: <a href="https://wa.me/967777759521" target="_blank" style="color:var(--primary);font-weight:700;text-decoration:none;">777759521</a></div>
+            <p style="font-size:0.8rem;color:var(--text-muted);margin-top:0.4rem;">يعمل بقاعدة بيانات محلية دائمة (IndexedDB) ويدعم العمل دون اتصال بالإنترنت والتثبيت كتطبيق على أندرويد والكمبيوتر.</p>
+          </div>
+        </div>
+      </div>
+    `;
+  },
+
+  async saveMessageTemplates() {
+    this.state.settings.messageTemplates = {
+      friendly: document.getElementById('tpl-friendly').value,
+      formal: document.getElementById('tpl-formal').value,
+      firm: document.getElementById('tpl-firm').value,
+      thanks: document.getElementById('tpl-thanks').value
+    };
+    await this.saveSettings();
+    this.toast('تم حفظ قوالب رسائل الواتساب بنجاح');
+  },
+
+  async saveGeneralSettings() {
+    this.state.settings.businessName = document.getElementById('set-biz-name').value.trim() || 'التاجر الذكي';
+    this.state.settings.debtReminderDays = Math.max(1, parseInt(document.getElementById('set-rem-days').value || '7', 10));
+    this.state.settings.debtStatusColors = {
+      new: document.getElementById('col-new').value,
+      upcoming: document.getElementById('col-upcoming').value,
+      overdue: document.getElementById('col-overdue').value,
+      over14: document.getElementById('col-over14').value,
+      over30: document.getElementById('col-over30').value,
+      paid: document.getElementById('col-paid').value
+    };
+    await this.saveSettings();
+    this.renderNav();
+    this.toast('تم حفظ الإعدادات بنجاح');
+  },
+
+  async saveCurrencies() {
+    this.state.settings.currencies.forEach((c, idx) => {
+      if (!c.isBase) {
+        const val = parseFloat(document.getElementById(`cur-rate-${idx}`).value);
+        if (val > 0) c.rateToBase = val;
+      }
+    });
+    await this.saveSettings();
+    this.toast('تم تحديث أسعار الصرف بنجاح');
+  },
+
+  async setPinLock() {
+    const pin = document.getElementById('set-pin').value.trim();
+    if (pin.length < 4) { this.toast('الرجاء إدخال 4 أرقام/أحرف على الأقل', 'error'); return; }
+    this.state.settings.pinHash = await hashPIN(pin);
+    this.state.settings.pinEnabled = true;
+    await this.saveSettings();
+    this.toast('تم تفعيل قفل الأمان بنجاح');
+    this.renderView();
+  },
+
+  async disablePinLock() {
+    this.state.settings.pinEnabled = false;
+    this.state.settings.pinHash = '';
+    await this.saveSettings();
+    this.toast('تم تعطيل قفل الأمان');
+    this.renderView();
+  },
+
+  /* ==================== MODALS & CRUD ACTIONS ==================== */
+  openMerchantModal(editId = null) {
+    const m = editId ? this.state.merchants.find(x => x.id === editId) : null;
+    const html = `<div class="form-grid">
+      <div class="form-group"><label>اسم التاجر / المورد *</label><input id="m-name" value="${escapeHTML(m?.name || '')}" /></div>
+      <div class="form-group"><label>رقم الهاتف *</label><input id="m-phone" value="${escapeHTML(m?.phone || '')}" /></div>
+      <div class="form-group"><label>العنوان</label><input id="m-addr" value="${escapeHTML(m?.address || '')}" /></div>
+      <div class="form-group"><label>ملاحظات</label><input id="m-notes" value="${escapeHTML(m?.notes || '')}" /></div>
+    </div>`;
+    this.openModal(m ? 'تعديل بيانات التاجر' : 'إضافة تاجر / مورد جديد', html,
+      `<button class="btn btn-secondary" onclick="App.closeModal()">إلغاء</button>
+       <button class="btn btn-primary" onclick="App.saveMerchant('${editId || ''}')">حفظ</button>`);
+  },
+
+  async saveMerchant(editId) {
+    const name = document.getElementById('m-name').value.trim();
+    const phone = document.getElementById('m-phone').value.trim();
+    if (!name || !phone) { this.toast('الاسم ورقم الهاتف مطلوبان', 'error'); return; }
+    const obj = {
+      id: editId || uid('m'),
+      name, phone,
+      address: document.getElementById('m-addr').value.trim(),
+      notes: document.getElementById('m-notes').value.trim(),
+      createdAt: todayISO()
+    };
+    await DB.put('merchants', obj);
+    await this.loadAll();
+    this.closeModal();
+    this.renderView();
+    this.toast('تم حفظ بيانات التاجر');
+  },
+
+  openProductModal(editId = null) {
+    const p = editId ? this.state.products.find(x => x.id === editId) : null;
+    const merchOpts = this.state.merchants.map(m => `<option value="${m.id}" ${p?.merchantId === m.id ? 'selected' : ''}>${escapeHTML(m.name)}</option>`).join('');
+    const curOpts = this.state.settings.currencies.map(c => `<option value="${c.code}" ${p?.currency === c.code ? 'selected' : ''}>${escapeHTML(c.name)} (${c.code})</option>`).join('');
+    const html = `<div class="form-grid">
+      <div class="form-group"><label>اسم السلعة *</label><input id="p-name" value="${escapeHTML(p?.name || '')}" /></div>
+      <div class="form-group"><label>التصنيف</label><input id="p-cat" value="${escapeHTML(p?.category || 'عام')}" /></div>
+      <div class="form-group"><label>نوع الملكية</label>
+        <select id="p-own" onchange="document.getElementById('p-merch-wrap').style.display=this.value==='consignment'?'flex':'none'">
+          <option value="consignment" ${p?.ownershipType !== 'owned' ? 'selected' : ''}>بضاعة تاجر بالعمولة</option>
+          <option value="owned" ${p?.ownershipType === 'owned' ? 'selected' : ''}>بضاعة مملوكة لي</option>
+        </select>
+      </div>
+      <div class="form-group" id="p-merch-wrap" style="display:${p?.ownershipType === 'owned' ? 'none' : 'flex'}"><label>التاجر / المورد</label><select id="p-merch"><option value="">اختر التاجر...</option>${merchOpts}</select></div>
+      <div class="form-group"><label>العملة</label><select id="p-cur">${curOpts}</select></div>
+      <div class="form-group"><label>سعر الشراء / مستحق التاجر *</label><input type="number" id="p-cost" value="${p?.costPrice ?? 0}" /></div>
+      <div class="form-group"><label>سعر البيع للعميل *</label><input type="number" id="p-sell" value="${p?.sellPrice ?? 0}" /></div>
+      <div class="form-group"><label>وصف مختصر</label><input id="p-desc" value="${escapeHTML(p?.description || '')}" /></div>
+      <div class="form-group"><label>صورة السلعة (اختياري)</label><input type="file" id="p-img" accept="image/*" /></div>
+    </div>`;
+    this.openModal(p ? 'تعديل منتج' : 'إضافة منتج جديد', html,
+      `<button class="btn btn-secondary" onclick="App.closeModal()">إلغاء</button>
+       <button class="btn btn-primary" onclick="App.saveProduct('${editId || ''}')">حفظ المنتج</button>`);
+  },
+
+  async saveProduct(editId) {
+    const name = document.getElementById('p-name').value.trim();
+    const costPrice = parseFloat(document.getElementById('p-cost').value || '0');
+    const sellPrice = parseFloat(document.getElementById('p-sell').value || '0');
+    if (!name || sellPrice <= 0) { this.toast('أدخل اسم المنتج وسعر البيع', 'error'); return; }
+    const ownershipType = document.getElementById('p-own').value;
+    const merchantId = ownershipType === 'consignment' ? (document.getElementById('p-merch').value || null) : null;
+    if (ownershipType === 'consignment' && !merchantId) { this.toast('يرجى اختيار التاجر لبضاعة العمولة', 'error'); return; }
+
+    const existing = editId ? this.state.products.find(x => x.id === editId) : null;
+    let imageData = existing?.imageData || null;
+    const fileInput = document.getElementById('p-img');
+    if (fileInput && fileInput.files && fileInput.files[0]) {
+      imageData = await new Promise(res => {
+        const r = new FileReader();
+        r.onload = () => res(r.result);
+        r.readAsDataURL(fileInput.files[0]);
+      });
+    }
+
+    const obj = {
+      id: editId || uid('p'),
+      name,
+      category: document.getElementById('p-cat').value.trim() || 'عام',
+      ownershipType,
+      merchantId,
+      currency: document.getElementById('p-cur').value,
+      costPrice, sellPrice,
+      description: document.getElementById('p-desc').value.trim(),
+      imageData,
+      createdAt: existing?.createdAt || todayISO()
+    };
+    await DB.put('products', obj);
+    await this.loadAll();
+    this.closeModal();
+    this.renderView();
+    this.toast('تم حفظ المنتج بنجاح');
+  },
+
+  async deleteProduct(id) {
+    const used = this.state.sales.some(s => s.items.some(i => i.productId === id));
+    if (used) { this.toast('لا يمكن حذف منتج مرتبط بفواتير مبيعات سابقة', 'error'); return; }
+    await DB.del('products', id);
+    await this.loadAll();
+    this.renderView();
+    this.toast('تم حذف المنتج');
+  },
+
+  openCustomerModal(editId = null) {
+    const c = editId ? this.state.customers.find(x => x.id === editId) : null;
+    const html = `<div class="form-grid">
+      <div class="form-group"><label>اسم العميل *</label><input id="c-name" value="${escapeHTML(c?.name || '')}" /></div>
+      <div class="form-group"><label>رقم الهاتف / الواتساب *</label><input id="c-phone" value="${escapeHTML(c?.phone || '')}" /></div>
+      <div class="form-group"><label>العنوان</label><input id="c-addr" value="${escapeHTML(c?.address || '')}" /></div>
+      <div class="form-group"><label>ملاحظات</label><input id="c-notes" value="${escapeHTML(c?.notes || '')}" /></div>
+    </div>`;
+    this.openModal(c ? 'تعديل بيانات عميل' : 'إضافة عميل جديد', html,
+      `<button class="btn btn-secondary" onclick="App.closeModal()">إلغاء</button>
+       <button class="btn btn-primary" onclick="App.saveCustomer('${editId || ''}')">حفظ</button>`);
+  },
+
+  async saveCustomer(editId) {
+    const name = document.getElementById('c-name').value.trim();
+    const phone = document.getElementById('c-phone').value.trim();
+    if (!name || !phone) { this.toast('الاسم ورقم الهاتف مطلوبان', 'error'); return; }
+    const obj = {
+      id: editId || uid('c'),
+      name, phone,
+      address: document.getElementById('c-addr').value.trim(),
+      notes: document.getElementById('c-notes').value.trim(),
+      createdAt: todayISO()
+    };
+    await DB.put('customers', obj);
+    await this.loadAll();
+    this.closeModal();
+    this.renderView();
+    this.toast('تم حفظ بيانات العميل');
+  },
+
+  /* ==================== SALE CREATION MODAL ==================== */
+  openSaleModal() {
+    this._saleItems = [];
+    this._isInlineNewCust = false;
+    this._isInlineNewProd = false;
+    const custOpts = this.state.customers.map(c => `<option value="${c.id}">${escapeHTML(c.name)} (${escapeHTML(c.phone)})</option>`).join('');
+    const prodOpts = this.state.products.map(p => `<option value="${p.id}">${escapeHTML(p.name)} - ${formatNum(p.sellPrice)} ${this.getCurrencySymbol(p.currency)}</option>`).join('');
+    const merchOpts = this.state.merchants.map(m => `<option value="${m.id}">${escapeHTML(m.name)}</option>`).join('');
+    const curOpts = this.state.settings.currencies.map(c => `<option value="${c.code}">${escapeHTML(c.name)} (${c.code})</option>`).join('');
+    const cbOpts = this.state.cashboxes.map(cb => `<option value="${cb.id}">${escapeHTML(cb.name)}</option>`).join('');
+
+    const html = `
+      <div class="form-grid" style="margin-bottom:0.9rem;">
+        <div class="form-group">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <label>العميل *</label>
+            <button type="button" class="btn btn-secondary btn-sm" style="padding:0.15rem 0.5rem;font-size:0.75rem;" onclick="App.toggleInlineNewCustomer()" id="toggle-new-cust-btn">+ عميل جديد</button>
+          </div>
+          <select id="sale-cust"><option value="">اختر العميل...</option>${custOpts}</select>
+          <div id="inline-new-cust" style="display:none;flex-direction:column;gap:0.4rem;margin-top:0.35rem;padding:0.55rem;background:var(--surface-2);border:1px solid var(--primary);border-radius:8px;">
+            <input id="sale-new-cust-name" placeholder="اسم العميل الجديد *" />
+            <input id="sale-new-cust-phone" placeholder="رقم الهاتف / الواتساب *" />
+            <input id="sale-new-cust-addr" placeholder="العنوان (اختياري)" />
+          </div>
+        </div>
+        <div class="form-group"><label>تاريخ البيع</label><input type="date" id="sale-date" value="${todayISO()}" /></div>
+        <div class="form-group"><label>عملة الفاتورة</label><select id="sale-cur" onchange="App.onSalePayTypeChange()">${curOpts}</select></div>
+        <div class="form-group"><label>طريقة البيع</label>
+          <select id="sale-paytype" onchange="App.onSalePayTypeChange()">
+            <option value="cash">بيع نقدي كامل</option>
+            <option value="credit">بيع بالآجل (دين كامل)</option>
+            <option value="partial">دفعة مقدمة والباقي دين</option>
+            <option value="installment">بيع بالتقسيط</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="background:var(--surface-2);padding:0.8rem;border-radius:var(--radius-sm);border:1px solid var(--border);margin-bottom:0.9rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;flex-wrap:wrap;gap:0.4rem;">
+          <span style="font-weight:700;font-size:0.88rem;">إضافة الأصناف للفاتورة</span>
+          <button type="button" class="btn btn-secondary btn-sm" style="padding:0.18rem 0.55rem;font-size:0.76rem;" onclick="App.toggleInlineNewProduct()" id="toggle-new-prod-btn">+ منتج جديد</button>
+        </div>
+
+        <div id="existing-prod-picker" style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:end;">
+          <div style="flex:2;min-width:170px;"><label style="font-size:0.78rem;">المنتج</label><select id="sale-prod-pick">${prodOpts || '<option value="">لا توجد منتجات — أضف منتجاً جديداً</option>'}</select></div>
+          <div style="width:85px;"><label style="font-size:0.78rem;">الكمية</label><input type="number" id="sale-prod-qty" min="1" value="1" /></div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="App.addSaleLine()">+ إضافة للفاتورة</button>
+        </div>
+
+        <div id="inline-new-prod" style="display:none;flex-direction:column;gap:0.5rem;padding:0.65rem;background:var(--surface);border:1px solid var(--primary);border-radius:8px;margin-top:0.45rem;">
+          <div class="form-grid">
+            <div class="form-group"><label>اسم المنتج الجديد *</label><input id="snp-name" placeholder="مثال: ساعة ذكية" /></div>
+            <div class="form-group"><label>نوع البضاعة</label>
+              <select id="snp-own" onchange="document.getElementById('snp-merch-wrap').style.display=this.value==='consignment'?'flex':'none'">
+                <option value="consignment">بضاعة تاجر بالعمولة</option>
+                <option value="owned">بضاعة مملوكة لي</option>
+              </select>
+            </div>
+            <div class="form-group" id="snp-merch-wrap"><label>التاجر *</label><select id="snp-merch"><option value="">اختر التاجر...</option>${merchOpts}</select></div>
+            <div class="form-group"><label>سعر الشراء / مستحق التاجر</label><input type="number" id="snp-cost" min="0" value="0" /></div>
+            <div class="form-group"><label>سعر البيع للعميل *</label><input type="number" id="snp-sell" min="1" value="0" /></div>
+            <div class="form-group"><label>الكمية *</label><input type="number" id="snp-qty" min="1" value="1" /></div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="App.saveAndAddInlineProduct()">حفظ المنتج وإضافته للفاتورة</button>
+        </div>
+
+        <div id="sale-lines-box" style="margin-top:0.7rem;"></div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group"><label>المبلغ المدفوع الآن</label><input type="number" id="sale-paid" min="0" value="0" oninput="App.recalcSaleTotals()" /></div>
+        <div class="form-group"><label>عملة المبلغ المدفوع</label><select id="sale-paid-cur" onchange="App.onSalePayTypeChange()">${curOpts}</select></div>
+        <div class="form-group"><label>الصندوق / وسيلة الاستلام</label><select id="sale-cb">${cbOpts}</select></div>
+        <div class="form-group"><label>تاريخ الاستحقاق المتفق عليه</label><input type="date" id="sale-due" value="${todayISO()}" /></div>
+        <div class="form-group"><label>ملاحظات</label><input id="sale-notes" placeholder="ملاحظات اختيارية..." /></div>
+      </div>
+
+      <div id="sale-summary-bar" style="margin-top:0.9rem;padding:0.75rem;background:var(--primary-soft);border-radius:var(--radius-sm);display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.6rem;font-weight:700;font-size:0.9rem;">
+        <span>الإجمالي: 0</span><span>المتبقي: 0</span><span>الربح/العمولة: 0</span>
+      </div>
+    `;
+    this.openModal('تسجيل فاتورة بيع جديدة', html,
+      `<button class="btn btn-secondary" onclick="App.closeModal()">إلغاء</button>
+       <button class="btn btn-primary" onclick="App.saveSaleInvoice()">اعتماد وحفظ الفاتورة</button>`, true);
+    this.renderSaleLines();
+  },
+
+  toggleInlineNewProduct() {
+    const box = document.getElementById('inline-new-prod');
+    const picker = document.getElementById('existing-prod-picker');
+    const btn = document.getElementById('toggle-new-prod-btn');
+    const isNew = box.style.display !== 'flex';
+    box.style.display = isNew ? 'flex' : 'none';
+    picker.style.display = isNew ? 'none' : 'flex';
+    btn.textContent = isNew ? 'اختيار من القائمة' : '+ منتج جديد';
+    this._isInlineNewProd = isNew;
+  },
+
+  async saveAndAddInlineProduct() {
+    const name = document.getElementById('snp-name').value.trim();
+    const ownershipType = document.getElementById('snp-own').value;
+    const merchantId = ownershipType === 'consignment' ? (document.getElementById('snp-merch').value || null) : null;
+    const costPrice = parseFloat(document.getElementById('snp-cost').value || '0');
+    const sellPrice = parseFloat(document.getElementById('snp-sell').value || '0');
+    const qty = Math.max(1, parseInt(document.getElementById('snp-qty').value || '1', 10));
+    const currency = document.getElementById('sale-cur')?.value || this.state.settings.baseCurrency;
+
+    if (!name || sellPrice <= 0) { this.toast('أدخل اسم المنتج وسعر البيع', 'error'); return; }
+    if (ownershipType === 'consignment' && !merchantId) { this.toast('اختر التاجر لبضاعة العمولة أو حولها إلى بضاعة مملوكة', 'error'); return; }
+
+    const prod = {
+      id: uid('p'), name, category: 'عام', ownershipType, merchantId, currency,
+      costPrice, sellPrice, description: '', imageData: null, createdAt: todayISO()
+    };
+    await DB.put('products', prod);
+    this.state.products.push(prod);
+
+    // Update product dropdown too
+    const sel = document.getElementById('sale-prod-pick');
+    if (sel) {
+      const opt = document.createElement('option');
+      opt.value = prod.id;
+      opt.textContent = `${prod.name} - ${formatNum(prod.sellPrice)} ${this.getCurrencySymbol(prod.currency)}`;
+      sel.appendChild(opt);
+      sel.value = prod.id;
+    }
+
+    this._saleItems.push({
+      productId: prod.id, productName: prod.name, merchantId: prod.merchantId, ownershipType: prod.ownershipType,
+      qty, unitSellPrice: sellPrice, unitCostPrice: costPrice,
+      lineTotal: qty * sellPrice, lineCost: qty * costPrice, lineProfit: qty * (sellPrice - costPrice)
+    });
+    this.toggleInlineNewProduct();
+    this.renderSaleLines();
+    this.toast(`تم حفظ وإضافة "${name}" للفاتورة`);
+  },
+
+  addSaleLine() {
+    const prodId = document.getElementById('sale-prod-pick')?.value;
+    const qty = Math.max(1, parseInt(document.getElementById('sale-prod-qty')?.value || '1', 10));
+    const p = this.state.products.find(x => x.id === prodId);
+    if (!p) return;
+    this._saleItems.push({
+      productId: p.id, productName: p.name, merchantId: p.merchantId, ownershipType: p.ownershipType,
+      qty, unitSellPrice: Number(p.sellPrice), unitCostPrice: Number(p.costPrice),
+      lineTotal: qty * Number(p.sellPrice), lineCost: qty * Number(p.costPrice),
+      lineProfit: qty * (Number(p.sellPrice) - Number(p.costPrice))
+    });
+    this.renderSaleLines();
+  },
+
+  removeSaleLine(idx) {
+    this._saleItems.splice(idx, 1);
+    this.renderSaleLines();
+  },
+
+  renderSaleLines() {
+    const box = document.getElementById('sale-lines-box');
+    if (!box) return;
+    if (this._saleItems.length === 0) { box.innerHTML = '<small style="color:var(--text-muted);">لم يتم إضافة أصناف بعد</small>'; }
+    else {
+      box.innerHTML = `<div class="table-wrap"><table style="font-size:0.82rem;min-width:440px;"><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th>الربح</th><th></th></tr></thead><tbody>
+        ${this._saleItems.map((it, i) => `<tr>
+          <td>${escapeHTML(it.productName)}</td><td>${it.qty}</td><td>${formatNum(it.unitSellPrice)}</td>
+          <td><strong>${formatNum(it.lineTotal)}</strong></td><td style="color:var(--success);">${formatNum(it.lineProfit)}</td>
+          <td><button class="btn btn-danger btn-sm" onclick="App.removeSaleLine(${i})">✕</button></td>
+        </tr>`).join('')}
+      </tbody></table></div>`;
+    }
+    this.onSalePayTypeChange();
+  },
+
+  convertAmount(amount, fromCur, toCur) {
+    if (fromCur === toCur) return Number(amount || 0);
+    const fromRate = this.getCurrencyRate(fromCur);
+    const toRate = this.getCurrencyRate(toCur);
+    return toRate > 0 ? (Number(amount || 0) * fromRate) / toRate : Number(amount || 0);
+  },
+
+  onSalePayTypeChange() {
+    const pt = document.getElementById('sale-paytype')?.value;
+    const invCur = document.getElementById('sale-cur')?.value || this.state.settings.baseCurrency;
+    const paidCur = document.getElementById('sale-paid-cur')?.value || invCur;
+    const tot = this._saleItems.reduce((a, x) => a + x.lineTotal, 0);
+    const paidEl = document.getElementById('sale-paid');
+    if (pt === 'cash') {
+      paidEl.value = Math.round(this.convertAmount(tot, invCur, paidCur) * 100) / 100;
+      paidEl.readOnly = true;
+    } else if (pt === 'credit') {
+      paidEl.value = 0;
+      paidEl.readOnly = true;
+    } else {
+      paidEl.readOnly = false;
+    }
+    this.recalcSaleTotals();
+  },
+
+  recalcSaleTotals() {
+    const invCur = document.getElementById('sale-cur')?.value || this.state.settings.baseCurrency;
+    const paidCur = document.getElementById('sale-paid-cur')?.value || invCur;
+    const invSym = this.getCurrencySymbol(invCur);
+    const paidSym = this.getCurrencySymbol(paidCur);
+    const tot = this._saleItems.reduce((a, x) => a + x.lineTotal, 0);
+    const prof = this._saleItems.reduce((a, x) => a + x.lineProfit, 0);
+    const rawPaid = Math.max(0, parseFloat(document.getElementById('sale-paid')?.value || '0'));
+    const paidInInv = Math.min(tot, this.convertAmount(rawPaid, paidCur, invCur));
+    const rem = Math.max(0, tot - paidInInv);
+    const paidLabel = paidCur === invCur
+      ? `${formatNum(paidInInv)} ${invSym}`
+      : `${formatNum(rawPaid)} ${paidSym} (يعادل ${formatNum(paidInInv)} ${invSym})`;
+    const bar = document.getElementById('sale-summary-bar');
+    if (bar) bar.innerHTML = `<span>الإجمالي: ${formatNum(tot)} ${invSym}</span><span>المدفوع: ${paidLabel}</span><span style="color:var(--danger);">المتبقي: ${formatNum(rem)} ${invSym}</span><span style="color:var(--success);">الربح/العمولة: ${formatNum(prof)} ${invSym}</span>`;
+  },
+
+  toggleInlineNewCustomer() {
+    const box = document.getElementById('inline-new-cust');
+    const sel = document.getElementById('sale-cust');
+    const btn = document.getElementById('toggle-new-cust-btn');
+    const isNew = box.style.display !== 'flex';
+    box.style.display = isNew ? 'flex' : 'none';
+    sel.style.display = isNew ? 'none' : 'block';
+    btn.textContent = isNew ? 'اختيار من القائمة' : '+ عميل جديد';
+    this._isInlineNewCust = isNew;
+  },
+
+  async saveSaleInvoice() {
+    if (this.isSubmitting) return;
+    let customerId = document.getElementById('sale-cust').value;
+    if (this._isInlineNewCust) {
+      const cname = document.getElementById('sale-new-cust-name').value.trim();
+      const cphone = document.getElementById('sale-new-cust-phone').value.trim();
+      const caddr = document.getElementById('sale-new-cust-addr').value.trim();
+      if (!cname || !cphone) { this.toast('يرجى إدخال اسم ورقم هاتف العميل الجديد', 'error'); return; }
+      const newCust = { id: uid('c'), name: cname, phone: cphone, address: caddr, notes: '', createdAt: todayISO() };
+      await DB.put('customers', newCust);
+      this.state.customers.push(newCust);
+      customerId = newCust.id;
+      this._isInlineNewCust = false;
+    }
+    if (!customerId) { this.toast('يرجى اختيار العميل أو إضافة عميل جديد', 'error'); return; }
+    if (this._saleItems.length === 0) { this.toast('أضف صنفاً واحداً على الأقل', 'error'); return; }
+
+    this.isSubmitting = true;
+    try {
+      const date = document.getElementById('sale-date').value || todayISO();
+      const currency = document.getElementById('sale-cur').value;
+      const rate = this.getCurrencyRate(currency);
+      const paidCurrency = document.getElementById('sale-paid-cur')?.value || currency;
+      const paidRate = this.getCurrencyRate(paidCurrency);
+      const paymentType = document.getElementById('sale-paytype').value;
+      const totalAmount = this._saleItems.reduce((a, x) => a + x.lineTotal, 0);
+      const totalCost = this._saleItems.reduce((a, x) => a + x.lineCost, 0);
+      const totalProfit = this._saleItems.reduce((a, x) => a + x.lineProfit, 0);
+      const rawPaid = Math.max(0, parseFloat(document.getElementById('sale-paid').value || '0'));
+      const paidAmount = Math.min(totalAmount, this.convertAmount(rawPaid, paidCurrency, currency));
+      const remainingAmount = Math.max(0, totalAmount - paidAmount);
+      const cashboxId = document.getElementById('sale-cb').value;
+      const invoiceNo = `INV-${new Date().getFullYear()}-${String(this.state.sales.length + 1).padStart(4, '0')}`;
+
+      const sale = {
+        id: uid('s'), invoiceNo, date, customerId, items: this._saleItems,
+        currency, exchangeRateAtTime: rate, subtotal: totalAmount, discount: 0,
+        totalAmount, totalCost, totalProfit, paymentType, paidAmount, remainingAmount,
+        dueDate: document.getElementById('sale-due').value || date,
+        installmentsCount: paymentType === 'installment' ? 3 : 1,
+        notes: document.getElementById('sale-notes').value.trim(),
+        status: 'active', createdAt: todayISO()
+      };
+      await DB.put('sales', sale);
+
+      if (rawPaid > 0 && paidAmount > 0) {
+        const cust = this.state.customers.find(c => c.id === customerId);
+        const pay = {
+          id: uid('pay'),
+          receiptNo: `REC-${new Date().getFullYear()}-${String(this.state.payments.length + 1).padStart(4, '0')}`,
+          direction: 'customer_in', partyId: customerId, date, amount: rawPaid,
+          currency: paidCurrency, exchangeRateAtTime: paidRate, cashboxId,
+          allocations: [{ invoiceId: sale.id, invoiceNo, amountApplied: paidAmount }],
+          notes: `دفعة فاتورة ${invoiceNo}`, idempotencyKey: uid('idem'), createdAt: todayISO()
+        };
+        await DB.put('payments', pay);
+        await DB.put('ledger', {
+          id: uid('ldg'), timestamp: date, type: 'sale_payment', refId: sale.id, cashboxId,
+          direction: 'in', amount: rawPaid, currency: paidCurrency, exchangeRateAtTime: paidRate,
+          description: `تحصيل فاتورة ${invoiceNo} - ${cust?.name || ''}`
+        });
+      }
+
+      await this.loadAll();
+      this.closeModal();
+      this.renderNav();
+      this.renderView();
+      this.toast(`تم حفظ الفاتورة ${invoiceNo} بنجاح`);
+    } finally {
+      this.isSubmitting = false;
+    }
+  },
+
+  async cancelSaleInvoice(saleId) {
+    const sale = this.state.sales.find(s => s.id === saleId);
+    if (!sale || sale.status === 'cancelled') return;
+    sale.status = 'cancelled';
+    sale.cancelledAt = todayISO();
+    await DB.put('sales', sale);
+    await DB.put('ledger', {
+      id: uid('ldg'), timestamp: todayISO(), type: 'invoice_cancel', refId: sale.id,
+      cashboxId: null, direction: 'neutral', amount: sale.totalAmount, currency: sale.currency,
+      exchangeRateAtTime: sale.exchangeRateAtTime,
+      description: `عكس وإلغاء فاتورة ${sale.invoiceNo}`
+    });
+    await this.loadAll();
+    this.renderNav();
+    this.renderView();
+    this.toast(`تم إلغاء الفاتورة ${sale.invoiceNo} وتسجيل العكس المحاسبي`);
+  },
+
+  /* ==================== COLLECTION & PAYOUT MODALS ==================== */
+  openCollectionModal(preCustomerId = '') {
+    const custOpts = this.state.customers.map(c => `<option value="${c.id}" ${c.id === preCustomerId ? 'selected' : ''}>${escapeHTML(c.name)}</option>`).join('');
+    const cbOpts = this.state.cashboxes.map(cb => `<option value="${cb.id}">${escapeHTML(cb.name)}</option>`).join('');
+    const html = `
+      <div class="form-grid" style="margin-bottom:0.85rem;">
+        <div class="form-group"><label>العميل *</label><select id="col-cust" onchange="App.renderCustomerUnpaidForCol()"><option value="">اختر العميل...</option>${custOpts}</select></div>
+        <div class="form-group"><label>المبلغ المستلم *</label><input type="number" id="col-amt" min="1" value="0" /></div>
+        <div class="form-group"><label>تاريخ الاستلام</label><input type="date" id="col-date" value="${todayISO()}" /></div>
+        <div class="form-group"><label>وسيلة الاستلام (الصندوق)</label><select id="col-cb">${cbOpts}</select></div>
+      </div>
+      <div id="col-invoices-list" style="margin-bottom:0.85rem;"></div>
+      <div class="form-group"><label>ملاحظات</label><input id="col-notes" placeholder="ملاحظة السند..." /></div>
+    `;
+    this.openModal('تسجيل تحصيل دفعة من عميل', html,
+      `<button class="btn btn-secondary" onclick="App.closeModal()">إلغاء</button>
+       <button class="btn btn-primary" onclick="App.saveCollection()">حفظ التحصيل</button>`, true);
+    if (preCustomerId) this.renderCustomerUnpaidForCol();
+  },
+
+  renderCustomerUnpaidForCol() {
+    const cid = document.getElementById('col-cust')?.value;
+    const box = document.getElementById('col-invoices-list');
+    if (!cid || !box) return;
+    const sum = Accounting.computeCustomerSummary(cid, this.state);
+    if (sum.unpaidInvoices.length === 0) {
+      box.innerHTML = `<p style="color:var(--success);font-weight:600;">لا توجد فواتير غير مسددة على هذا العميل.</p>`;
+      return;
+    }
+    const totalRem = sum.unpaidInvoices.reduce((a, s) => a + Number(s.remainingAmount), 0);
+    document.getElementById('col-amt').value = totalRem;
+    box.innerHTML = `<div style="font-size:0.85rem;font-weight:700;margin-bottom:0.4rem;">الفواتير المستحقة (سيتم توزيع الدفعة تلقائياً من الأقدم للأحدث):</div>
+      <div class="table-wrap"><table style="font-size:0.82rem;"><thead><tr><th>اختر</th><th>الفاتورة</th><th>التاريخ</th><th>الإجمالي</th><th>المتبقي</th></tr></thead><tbody>
+        ${sum.unpaidInvoices.map(s => `<tr>
+          <td><input type="checkbox" class="col-inv-chk" value="${s.id}" checked style="width:auto;" /></td>
+          <td>${escapeHTML(s.invoiceNo)}</td><td>${escapeHTML(s.date)}</td>
+          <td>${formatNum(s.totalAmount)}</td><td style="color:var(--danger);font-weight:700;">${formatNum(s.remainingAmount)} ${this.getCurrencySymbol(s.currency)}</td>
+        </tr>`).join('')}
+      </tbody></table></div>`;
+  },
+
+  async saveCollection() {
+    if (this.isSubmitting) return;
+    const cid = document.getElementById('col-cust').value;
+    let amount = parseFloat(document.getElementById('col-amt').value || '0');
+    if (!cid || amount <= 0) { this.toast('يرجى اختيار العميل وإدخال مبلغ صحيح', 'error'); return; }
+
+    const checkedIds = Array.from(document.querySelectorAll('.col-inv-chk:checked')).map(el => el.value);
+    const targetInvoices = this.state.sales
+      .filter(s => s.customerId === cid && s.status !== 'cancelled' && Number(s.remainingAmount) > 0 && (checkedIds.length === 0 || checkedIds.includes(s.id)))
+      .sort((a, b) => a.date.localeCompare(b.date));
+
+    const maxPayable = targetInvoices.reduce((a, s) => a + Number(s.remainingAmount), 0);
+    if (amount > maxPayable + 0.01) {
+      this.toast(`المبلغ أكبر من إجمالي الديون المحددة (${formatNum(maxPayable)})`, 'error');
+      return;
+    }
+
+    this.isSubmitting = true;
+    try {
+      let left = amount;
+      const allocations = [];
+      for (const inv of targetInvoices) {
+        if (left <= 0) break;
+        const apply = Math.min(left, Number(inv.remainingAmount));
+        inv.paidAmount = Number(inv.paidAmount) + apply;
+        inv.remainingAmount = Math.max(0, Number(inv.remainingAmount) - apply);
+        await DB.put('sales', inv);
+        allocations.push({ invoiceId: inv.id, invoiceNo: inv.invoiceNo, amountApplied: apply });
+        left -= apply;
+      }
+
+      const date = document.getElementById('col-date').value || todayISO();
+      const cashboxId = document.getElementById('col-cb').value;
+      const cust = this.state.customers.find(c => c.id === cid);
+      const currency = targetInvoices[0]?.currency || this.state.settings.baseCurrency;
+      const rate = this.getCurrencyRate(currency);
+
+      const pay = {
+        id: uid('pay'),
+        receiptNo: `REC-${new Date().getFullYear()}-${String(this.state.payments.length + 1).padStart(4, '0')}`,
+        direction: 'customer_in', partyId: cid, date, amount, currency, exchangeRateAtTime: rate,
+        cashboxId, allocations, notes: document.getElementById('col-notes').value.trim(),
+        idempotencyKey: uid('idem'), createdAt: todayISO()
+      };
+      await DB.put('payments', pay);
+      await DB.put('ledger', {
+        id: uid('ldg'), timestamp: date, type: 'collection', refId: pay.id, cashboxId,
+        direction: 'in', amount, currency, exchangeRateAtTime: rate,
+        description: `تحصيل ${pay.receiptNo} من ${cust?.name || ''}`
+      });
+
+      await this.loadAll();
+      this.closeModal();
+      this.renderNav();
+      this.renderView();
+      this.toast(`تم تسجيل التحصيل ${pay.receiptNo} بنجاح`);
+    } finally {
+      this.isSubmitting = false;
+    }
+  },
+
+  openMerchantPayoutModal(preMerchantId = '') {
+    const mOpts = this.state.merchants.map(m => `<option value="${m.id}" ${m.id === preMerchantId ? 'selected' : ''}>${escapeHTML(m.name)}</option>`).join('');
+    const cbOpts = this.state.cashboxes.map(cb => `<option value="${cb.id}">${escapeHTML(cb.name)}</option>`).join('');
+    const curOpts = this.state.settings.currencies.map(c => `<option value="${c.code}">${escapeHTML(c.name)}</option>`).join('');
+    const html = `<div class="form-grid">
+      <div class="form-group"><label>التاجر / المورد *</label><select id="mp-merch">${mOpts}</select></div>
+      <div class="form-group"><label>المبلغ المسلم *</label><input type="number" id="mp-amt" min="1" value="0" /></div>
+      <div class="form-group"><label>العملة</label><select id="mp-cur">${curOpts}</select></div>
+      <div class="form-group"><label>التاريخ</label><input type="date" id="mp-date" value="${todayISO()}" /></div>
+      <div class="form-group"><label>الصندوق</label><select id="mp-cb">${cbOpts}</select></div>
+      <div class="form-group"><label>ملاحظات</label><input id="mp-notes" placeholder="تسليم مستحقات..." /></div>
+    </div>`;
+    this.openModal('تسليم مبلغ لتاجر / مورد', html,
+      `<button class="btn btn-secondary" onclick="App.closeModal()">إلغاء</button>
+       <button class="btn btn-primary" onclick="App.saveMerchantPayout()">تأكيد التسليم</button>`);
+  },
+
+  async saveMerchantPayout() {
+    const mid = document.getElementById('mp-merch').value;
+    const amount = parseFloat(document.getElementById('mp-amt').value || '0');
+    if (!mid || amount <= 0) { this.toast('اختر التاجر وأدخل مبلغاً صحيحاً', 'error'); return; }
+    const date = document.getElementById('mp-date').value || todayISO();
+    const currency = document.getElementById('mp-cur').value;
+    const rate = this.getCurrencyRate(currency);
+    const cashboxId = document.getElementById('mp-cb').value;
+    const merch = this.state.merchants.find(m => m.id === mid);
+
+    const pay = {
+      id: uid('pay'),
+      receiptNo: `PAY-${new Date().getFullYear()}-${String(this.state.payments.length + 1).padStart(4, '0')}`,
+      direction: 'merchant_out', partyId: mid, date, amount, currency, exchangeRateAtTime: rate,
+      cashboxId, allocations: [], notes: document.getElementById('mp-notes').value.trim(),
+      idempotencyKey: uid('idem'), createdAt: todayISO()
+    };
+    await DB.put('payments', pay);
+    await DB.put('ledger', {
+      id: uid('ldg'), timestamp: date, type: 'merchant_settlement', refId: pay.id, cashboxId,
+      direction: 'out', amount, currency, exchangeRateAtTime: rate,
+      description: `تسليم مستحقات ${pay.receiptNo} للتاجر ${merch?.name || ''}`
+    });
+    await this.loadAll();
+    this.closeModal();
+    this.renderView();
+    this.toast('تم تسجيل تسليم المبلغ للتاجر بنجاح');
+  },
+
+  /* ==================== CUSTOMER ACCOUNT & WHATSAPP MESSAGES ==================== */
+  openCustomerAccount(customerId) {
+    const cust = this.state.customers.find(c => c.id === customerId);
+    if (!cust) return;
+    const sum = Accounting.computeCustomerSummary(customerId, this.state);
+    const baseSym = this.getCurrencySymbol(this.state.settings.baseCurrency);
+    const payments = this.state.payments.filter(p => p.direction === 'customer_in' && p.partyId === customerId);
+
+    const html = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;padding-bottom:0.75rem;border-bottom:1px solid var(--border);">
+        <div>
+          <h3 style="font-size:1.1rem;">${escapeHTML(cust.name)}</h3>
+          <div style="font-size:0.84rem;color:var(--text-muted);">${escapeHTML(cust.phone)} | ${escapeHTML(cust.address || '')}</div>
+        </div>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          <button class="btn btn-success btn-sm" onclick="App.openWhatsAppModal('${cust.id}')">رسالة واتساب مجمعة</button>
+          <button class="btn btn-primary btn-sm" onclick="App.openCollectionModal('${cust.id}')">تحصيل دفعة</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" style="margin-bottom:1rem;">
+        <div class="kpi-card"><div class="kpi-label">إجمالي المشتريات</div><div class="kpi-val">${this.formatCurMap(sum.purchasesByCur)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">إجمالي المسدد</div><div class="kpi-val" style="color:var(--success);">${this.formatCurMap(sum.paidByCur)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">الرصيد المتبقي</div><div class="kpi-val" style="color:var(--danger);">${this.formatCurMap(sum.remainingByCur)}</div></div>
+      </div>
+
+      <h4 style="margin-bottom:0.5rem;">تفاصيل الفواتير (${sum.invoices.length})</h4>
+      <div class="table-wrap" style="margin-bottom:1rem;">
+        <table>
+          <thead><tr><th>الفاتورة</th><th>التاريخ</th><th>السلع</th><th>القيمة</th><th>المدفوع</th><th>المتبقي</th><th>المدة</th><th>تذكير</th></tr></thead>
+          <tbody>
+            ${sum.invoices.map(s => {
+              const debt = Accounting.classifyDebt(s, this.state.settings.debtReminderDays);
+              const sym = this.getCurrencySymbol(s.currency);
+              return `<tr>
+                <td><strong>${escapeHTML(s.invoiceNo)}</strong></td>
+                <td>${escapeHTML(s.date)}</td>
+                <td>${escapeHTML(s.items.map(i => `${i.productName} (${i.qty})`).join('، '))}</td>
+                <td>${formatNum(s.totalAmount)} ${sym}</td>
+                <td style="color:var(--success);">${formatNum(s.paidAmount)} ${sym}</td>
+                <td style="color:var(--danger);font-weight:700;">${formatNum(s.remainingAmount)} ${sym}</td>
+                <td>${debt.daysElapsed} يوم</td>
+                <td>${s.remainingAmount > 0 ? `<button class="btn btn-success btn-sm" onclick="App.openWhatsAppModal('${cust.id}','${s.id}')">رسالة</button>` : 'مسددة'}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+
+      <h4 style="margin-bottom:0.5rem;">سجل الدفعات والتسديدات (${payments.length})</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>السند</th><th>التاريخ</th><th>المبلغ</th><th>ملاحظات</th></tr></thead>
+          <tbody>
+            ${payments.map(p => `<tr><td>${escapeHTML(p.receiptNo)}</td><td>${escapeHTML(p.date)}</td><td><strong>${formatNum(p.amount)} ${this.getCurrencySymbol(p.currency)}</strong></td><td>${escapeHTML(p.notes || '')}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+    this.openModal(`حساب العميل: ${cust.name}`, html, `<button class="btn btn-secondary" onclick="App.closeModal()">إغلاق</button>`, true);
+  },
+
+  openWhatsAppModal(customerId, invoiceId = '') {
+    const cust = this.state.customers.find(c => c.id === customerId);
+    if (!cust) return;
+    const sum = Accounting.computeCustomerSummary(customerId, this.state);
+    const inv = invoiceId ? this.state.sales.find(s => s.id === invoiceId) : null;
+
+    const buildText = (tone) => {
+      let tpl = this.state.settings.messageTemplates[tone] || DEFAULT_TEMPLATES.friendly;
+      if (inv) {
+        const days = daysBetween(inv.date);
+        const sym = this.getCurrencySymbol(inv.currency);
+        return tpl
+          .replace(/\[اسم العميل\]/g, cust.name)
+          .replace(/\[رقم الفاتورة\]/g, inv.invoiceNo)
+          .replace(/\[اسم السلعة\]/g, inv.items.map(i => `${i.productName} (${i.qty})`).join('، '))
+          .replace(/\[تاريخ الشراء\]/g, inv.date)
+          .replace(/\[قيمة الفاتورة\]/g, `${formatNum(inv.totalAmount)} ${sym}`)
+          .replace(/\[المبلغ المدفوع\]/g, `${formatNum(inv.paidAmount)} ${sym}`)
+          .replace(/\[الرصيد المتبقي\]/g, `${formatNum(inv.remainingAmount)} ${sym}`)
+          .replace(/\[عدد الأيام\]/g, String(days));
+      } else {
+        const lines = sum.unpaidInvoices.map(s => {
+          const sym = this.getCurrencySymbol(s.currency);
+          return `- فاتورة ${s.invoiceNo} (${s.items.map(i => i.productName).join('، ')}) بتاريخ ${s.date} | المتبقي: ${formatNum(s.remainingAmount)} ${sym} (منذ ${daysBetween(s.date)} يوم)`;
+        }).join('\n');
+        const baseSym = this.getCurrencySymbol(this.state.settings.baseCurrency);
+        return `السلام عليكم ورحمة الله وبركاته.\nأخي الكريم ${cust.name}، نذكركم بإجمالي المبالغ المتبقية عليكم:\n${lines || 'لا توجد فواتير مفتوحة'}\n\nإجمالي الرصيد المتبقي: ${this.formatCurMap(sum.remainingByCur)}\nنرجو التكرم بالسداد، ولكم جزيل الشكر والتقدير.`;
+      }
+    };
+
+    const html = `
+      <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+        <button class="btn btn-secondary btn-sm" onclick="App.setWAMessageTone('${customerId}','${invoiceId}','friendly')">1. ودية ولطيفة</button>
+        <button class="btn btn-secondary btn-sm" onclick="App.setWAMessageTone('${customerId}','${invoiceId}','formal')">2. تذكير رسمية</button>
+        <button class="btn btn-secondary btn-sm" onclick="App.setWAMessageTone('${customerId}','${invoiceId}','firm')">3. أكثر حزماً</button>
+        <button class="btn btn-secondary btn-sm" onclick="App.setWAMessageTone('${customerId}','${invoiceId}','thanks')">4. شكر بعد السداد</button>
+      </div>
+      <div class="form-group" style="margin-bottom:0.75rem;">
+        <label>نص الرسالة (يمكنك مراجعتها وتعديلها قبل الإرسال):</label>
+        <textarea id="wa-msg-text" rows="8">${escapeHTML(buildText('friendly'))}</textarea>
+      </div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <button class="btn btn-secondary" onclick="App.copyWAMessage()">نسخ الرسالة</button>
+        <button class="btn btn-success" onclick="App.openWhatsAppChat('${escapeHTML(cust.phone)}')">فتح محادثة الواتساب مباشرة</button>
+      </div>
+    `;
+    this._waBuilder = buildText;
+    this.openModal(`رسالة مطالبة / تذكير: ${cust.name}`, html, `<button class="btn btn-secondary" onclick="App.closeModal()">إغلاق</button>`);
+  },
+
+  setWAMessageTone(cid, invId, tone) {
+    if (this._waBuilder) document.getElementById('wa-msg-text').value = this._waBuilder(tone);
+  },
+
+  copyWAMessage() {
+    const txt = document.getElementById('wa-msg-text').value;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(txt).then(() => this.toast('تم نسخ الرسالة')).catch(() => this.fallbackCopy(txt));
+    } else this.fallbackCopy(txt);
+  },
+
+  fallbackCopy(txt) {
+    const ta = document.getElementById('wa-msg-text');
+    ta.select();
+    document.execCommand('copy');
+    this.toast('تم نسخ الرسالة');
+  },
+
+  openWhatsAppChat(phone) {
+    const waPhone = normalizePhoneForWA(phone);
+    const txt = encodeURIComponent(document.getElementById('wa-msg-text').value);
+    window.open(`https://wa.me/${waPhone}?text=${txt}`, '_blank');
+  },
+
+  /* ==================== MERCHANT STATEMENT ==================== */
+  openMerchantStatement(merchantId, fromDate = '', toDate = '') {
+    const m = this.state.merchants.find(x => x.id === merchantId);
+    if (!m) return;
+    const ms = Accounting.computeMerchantSummary(merchantId, this.state, fromDate || null, toDate || null);
+    const baseSym = this.getCurrencySymbol(this.state.settings.baseCurrency);
+    const html = `
+      <div class="form-grid" style="margin-bottom:0.85rem;">
+        <div class="form-group"><label>من تاريخ</label><input type="date" value="${fromDate}" onchange="App.openMerchantStatement('${merchantId}', this.value, '${toDate}')" /></div>
+        <div class="form-group"><label>إلى تاريخ</label><input type="date" value="${toDate}" onchange="App.openMerchantStatement('${merchantId}', '${fromDate}', this.value)" /></div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">إجمالي مبيعات بضائعه</div><div class="kpi-val">${this.formatCurMap(ms.consignmentSalesByCur)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">مستحق التاجر من المبيعات</div><div class="kpi-val">${this.formatCurMap(ms.entitlementByCur)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">المسلم للتاجر</div><div class="kpi-val" style="color:var(--success);">${this.formatCurMap(ms.paidToMerchantByCur)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">المتبقي الحالي</div><div class="kpi-val" style="color:var(--danger);">${this.formatCurMap(ms.balanceDueByCur)}</div></div>
+      </div>
+      <p style="font-size:0.85rem;color:var(--text-muted);">العمولة / الربح المحقق لك من تسويق بضائع هذا التاجر: <strong>${this.formatCurMap(ms.commissionByCur)}</strong></p>
+    `;
+    this.openModal(`كشف حساب التاجر: ${m.name}`, html, `<button class="btn btn-secondary" onclick="window.print()">طباعة / PDF</button><button class="btn btn-primary" onclick="App.closeModal()">إغلاق</button>`, true);
+  },
+
+  /* ==================== PURCHASE, EXPENSE, CASHBOX MODALS ==================== */
+  openPurchaseModal() {
+    const mOpts = this.state.merchants.map(m => `<option value="${m.id}">${escapeHTML(m.name)}</option>`).join('');
+    const pOpts = this.state.products.map(p => `<option value="${p.id}">${escapeHTML(p.name)}</option>`).join('');
+    const cbOpts = this.state.cashboxes.map(cb => `<option value="${cb.id}">${escapeHTML(cb.name)}</option>`).join('');
+    const curOpts = this.state.settings.currencies.map(c => `<option value="${c.code}">${escapeHTML(c.name)}</option>`).join('');
+
+    const html = `<div class="form-grid">
+      <div class="form-group"><label>المورد / التاجر *</label><select id="pur-merch">${mOpts}</select></div>
+      <div class="form-group"><label>التاريخ</label><input type="date" id="pur-date" value="${todayISO()}" /></div>
+      <div class="form-group"><label>المنتج *</label><select id="pur-prod">${pOpts}</select></div>
+      <div class="form-group"><label>الكمية *</label><input type="number" id="pur-qty" min="1" value="1" oninput="App.recalcPurchaseTotals()" /></div>
+      <div class="form-group"><label>سعر الشراء للوحدة *</label><input type="number" id="pur-cost" min="1" value="0" oninput="App.recalcPurchaseTotals()" /></div>
+      <div class="form-group"><label>عملة فاتورة الشراء</label><select id="pur-cur" onchange="App.recalcPurchaseTotals()">${curOpts}</select></div>
+      <div class="form-group"><label>المبلغ المدفوع الآن</label><input type="number" id="pur-paid" min="0" value="0" oninput="App.recalcPurchaseTotals()" /></div>
+      <div class="form-group"><label>عملة المبلغ المدفوع</label><select id="pur-paid-cur" onchange="App.recalcPurchaseTotals()">${curOpts}</select></div>
+      <div class="form-group"><label>الصندوق</label><select id="pur-cb">${cbOpts}</select></div>
+      <div class="form-group"><label>تاريخ الاستحقاق</label><input type="date" id="pur-due" value="${todayISO()}" /></div>
+      <div class="form-group"><label>ملاحظات</label><input id="pur-notes" /></div>
+    </div><div id="pur-summary-bar" style="margin-top:0.85rem;padding:0.7rem;background:var(--primary-soft);border-radius:var(--radius-sm);display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;font-weight:700;font-size:0.88rem;"><span>الإجمالي: 0</span><span>المتبقي: 0</span></div>`;
+    this.openModal('تسجيل فاتورة شراء جديدة', html,
+      `<button class="btn btn-secondary" onclick="App.closeModal()">إلغاء</button>
+       <button class="btn btn-primary" onclick="App.savePurchase()">حفظ الشراء</button>`, true);
+  },
+
+  recalcPurchaseTotals() {
+    const qty = Math.max(1, parseInt(document.getElementById('pur-qty')?.value || '1', 10));
+    const cost = Math.max(0, parseFloat(document.getElementById('pur-cost')?.value || '0'));
+    const cur = document.getElementById('pur-cur')?.value || this.state.settings.baseCurrency;
+    const paidCur = document.getElementById('pur-paid-cur')?.value || cur;
+    const tot = qty * cost;
+    const rawPaid = Math.max(0, parseFloat(document.getElementById('pur-paid')?.value || '0'));
+    const paidInInv = Math.min(tot, this.convertAmount(rawPaid, paidCur, cur));
+    const rem = Math.max(0, tot - paidInInv);
+    const sym = this.getCurrencySymbol(cur);
+    const pSym = this.getCurrencySymbol(paidCur);
+    const bar = document.getElementById('pur-summary-bar');
+    if (bar) {
+      const pTxt = cur === paidCur ? `${formatNum(paidInInv)} ${sym}` : `${formatNum(rawPaid)} ${pSym} (يعادل ${formatNum(paidInInv)} ${sym})`;
+      bar.innerHTML = `<span>الإجمالي: ${formatNum(tot)} ${sym}</span><span>المدفوع: ${pTxt}</span><span style="color:var(--danger);">المتبقي: ${formatNum(rem)} ${sym}</span>`;
+    }
+  },
+
+  async savePurchase() {
+    const merchantId = document.getElementById('pur-merch').value;
+    const prodId = document.getElementById('pur-prod').value;
+    const qty = Math.max(1, parseInt(document.getElementById('pur-qty').value || '1', 10));
+    const unitCostPrice = parseFloat(document.getElementById('pur-cost').value || '0');
+    if (!merchantId || !prodId || unitCostPrice <= 0) { this.toast('يرجى إكمال بيانات الشراء', 'error'); return; }
+    const prod = this.state.products.find(p => p.id === prodId);
+    const date = document.getElementById('pur-date').value || todayISO();
+    const currency = document.getElementById('pur-cur').value;
+    const rate = this.getCurrencyRate(currency);
+    const paidCurrency = document.getElementById('pur-paid-cur')?.value || currency;
+    const paidRate = this.getCurrencyRate(paidCurrency);
+    const totalAmount = qty * unitCostPrice;
+    const rawPaid = Math.max(0, parseFloat(document.getElementById('pur-paid').value || '0'));
+    const paidAmount = Math.min(totalAmount, this.convertAmount(rawPaid, paidCurrency, currency));
+    const remainingAmount = Math.max(0, totalAmount - paidAmount);
+    const cashboxId = document.getElementById('pur-cb').value;
+    const purchaseNo = `PUR-${new Date().getFullYear()}-${String(this.state.purchases.length + 1).padStart(4, '0')}`;
+
+    const pur = {
+      id: uid('pur'), purchaseNo, date, merchantId,
+      items: [{ productId: prodId, productName: prod?.name || '', qty, unitCostPrice, lineTotal: totalAmount }],
+      currency, exchangeRateAtTime: rate, totalAmount, paidAmount, remainingAmount,
+      paymentType: paidAmount >= totalAmount - 0.01 ? 'cash' : (paidAmount === 0 ? 'credit' : 'partial'),
+      dueDate: document.getElementById('pur-due').value || date,
+      notes: document.getElementById('pur-notes').value.trim(), status: 'active', createdAt: todayISO()
+    };
+    await DB.put('purchases', pur);
+    if (rawPaid > 0 && paidAmount > 0) {
+      await DB.put('payments', {
+        id: uid('pay'), receiptNo: `PAY-${new Date().getFullYear()}-${String(this.state.payments.length + 1).padStart(4, '0')}`,
+        direction: 'merchant_out', partyId: merchantId, date, amount: rawPaid, currency: paidCurrency, exchangeRateAtTime: paidRate,
+        cashboxId, allocations: [{ invoiceId: pur.id, invoiceNo: purchaseNo, amountApplied: paidAmount }],
+        notes: `دفعة شراء ${purchaseNo}`, idempotencyKey: uid('idem'), createdAt: todayISO()
+      });
+      await DB.put('ledger', {
+        id: uid('ldg'), timestamp: date, type: 'purchase_payment', refId: pur.id, cashboxId,
+        direction: 'out', amount: rawPaid, currency: paidCurrency, exchangeRateAtTime: paidRate, description: `دفعة شراء ${purchaseNo}`
+      });
+    }
+    await this.loadAll();
+    this.closeModal();
+    this.renderView();
+    this.toast(`تم تسجيل الشراء ${purchaseNo}`);
+  },
+
+  openExpenseModal() {
+    const cbOpts = this.state.cashboxes.map(cb => `<option value="${cb.id}">${escapeHTML(cb.name)}</option>`).join('');
+    const curOpts = this.state.settings.currencies.map(c => `<option value="${c.code}">${escapeHTML(c.name)}</option>`).join('');
+    const html = `<div class="form-grid">
+      <div class="form-group"><label>التصنيف</label>
+        <select id="exp-cat">
+          <option>نقل وتوصيل</option><option>اتصالات وإنترنت</option><option>إعلانات وتسويق</option>
+          <option>مسحوبات شخصية</option><option>أخرى</option>
+        </select>
+      </div>
+      <div class="form-group"><label>المبلغ *</label><input type="number" id="exp-amt" min="1" value="0" /></div>
+      <div class="form-group"><label>العملة</label><select id="exp-cur">${curOpts}</select></div>
+      <div class="form-group"><label>التاريخ</label><input type="date" id="exp-date" value="${todayISO()}" /></div>
+      <div class="form-group"><label>الصندوق</label><select id="exp-cb">${cbOpts}</select></div>
+      <div class="form-group"><label>البيان / الوصف</label><input id="exp-desc" /></div>
+    </div>`;
+    this.openModal('تسجيل مصروف جديد', html,
+      `<button class="btn btn-secondary" onclick="App.closeModal()">إلغاء</button>
+       <button class="btn btn-primary" onclick="App.saveExpense()">حفظ المصروف</button>`);
+  },
+
+  async saveExpense() {
+    const amount = parseFloat(document.getElementById('exp-amt').value || '0');
+    if (amount <= 0) { this.toast('أدخل مبلغاً صحيحاً', 'error'); return; }
+    const date = document.getElementById('exp-date').value || todayISO();
+    const currency = document.getElementById('exp-cur').value;
+    const rate = this.getCurrencyRate(currency);
+    const cashboxId = document.getElementById('exp-cb').value;
+    const category = document.getElementById('exp-cat').value;
+    const description = document.getElementById('exp-desc').value.trim();
+
+    const exp = { id: uid('exp'), date, category, amount, currency, exchangeRateAtTime: rate, cashboxId, description, createdAt: todayISO() };
+    await DB.put('expenses', exp);
+    await DB.put('ledger', {
+      id: uid('ldg'), timestamp: date, type: 'expense', refId: exp.id, cashboxId,
+      direction: 'out', amount, currency, exchangeRateAtTime: rate, description: `مصروف (${category}): ${description}`
+    });
+    await this.loadAll();
+    this.closeModal();
+    this.renderView();
+    this.toast('تم تسجيل المصروف');
+  },
+
+  openAddCashboxModal() {
+    const html = `<div class="form-grid">
+      <div class="form-group"><label>اسم الصندوق / الصراف *</label><input id="cb-name" placeholder="مثال: صراف الحزمي" /></div>
+      <div class="form-group"><label>الرصيد الافتتاحي</label><input type="number" id="cb-bal" value="0" /></div>
+    </div>`;
+    this.openModal('إضافة وسيلة دفع / صراف جديد', html,
+      `<button class="btn btn-secondary" onclick="App.closeModal()">إلغاء</button>
+       <button class="btn btn-primary" onclick="App.saveCashbox()">إضافة</button>`);
+  },
+
+  async saveCashbox() {
+    const name = document.getElementById('cb-name').value.trim();
+    if (!name) { this.toast('أدخل اسم الصندوق', 'error'); return; }
+    const openingBalance = parseFloat(document.getElementById('cb-bal').value || '0');
+    await DB.put('cashboxes', { id: uid('cb'), name, type: 'custom', openingBalance });
+    await this.loadAll();
+    this.closeModal();
+    this.renderView();
+    this.toast('تمت إضافة وسيلة الدفع بنجاح');
+  },
+
+  /* ==================== PRINT, EXPORT, BACKUP & DEMO RESET ==================== */
+  printInvoice(saleId) {
+    const s = this.state.sales.find(x => x.id === saleId);
+    if (!s) return;
+    const cust = this.state.customers.find(c => c.id === s.customerId);
+    const sym = this.getCurrencySymbol(s.currency);
+    document.getElementById('print-area').innerHTML = `
+      <div dir="rtl" style="font-family:Tahoma,Arial;padding:20px;border:1px solid #ccc;">
+        <h2 style="margin-bottom:4px;">${escapeHTML(this.state.settings.businessName)}</h2>
+        <p style="margin-bottom:14px;color:#555;">فاتورة مبيعات رقم: <strong>${escapeHTML(s.invoiceNo)}</strong> | التاريخ: ${escapeHTML(s.date)}</p>
+        <p style="margin-bottom:12px;">العميل: <strong>${escapeHTML(cust?.name || '')}</strong> | الهاتف: ${escapeHTML(cust?.phone || '')}</p>
+        <table style="width:100%;border-collapse:collapse;margin-bottom:14px;">
+          <thead><tr style="background:#eee;"><th style="border:1px solid #ccc;padding:6px;">الصنف</th><th style="border:1px solid #ccc;padding:6px;">الكمية</th><th style="border:1px solid #ccc;padding:6px;">السعر</th><th style="border:1px solid #ccc;padding:6px;">الإجمالي</th></tr></thead>
+          <tbody>${s.items.map(i => `<tr><td style="border:1px solid #ccc;padding:6px;">${escapeHTML(i.productName)}</td><td style="border:1px solid #ccc;padding:6px;">${i.qty}</td><td style="border:1px solid #ccc;padding:6px;">${formatNum(i.unitSellPrice)}</td><td style="border:1px solid #ccc;padding:6px;">${formatNum(i.lineTotal)}</td></tr>`).join('')}</tbody>
+        </table>
+        <p><strong>الإجمالي: ${formatNum(s.totalAmount)} ${sym}</strong> | المدفوع: ${formatNum(s.paidAmount)} ${sym} | المتبقي: ${formatNum(s.remainingAmount)} ${sym}</p>
+      </div>`;
+    window.print();
+  },
+
+  printReceipt(payId) {
+    const p = this.state.payments.find(x => x.id === payId);
+    if (!p) return;
+    const party = p.direction === 'customer_in' ? this.state.customers.find(c => c.id === p.partyId) : this.state.merchants.find(m => m.id === p.partyId);
+    document.getElementById('print-area').innerHTML = `
+      <div dir="rtl" style="font-family:Tahoma,Arial;padding:24px;border:2px solid #0f766e;">
+        <h2>${escapeHTML(this.state.settings.businessName)}</h2>
+        <h3>${p.direction === 'customer_in' ? 'سند قبض / إيصال استلام مبلغ' : 'سند صرف / تسليم مبلغ لتاجر'}</h3>
+        <p>رقم السند: <strong>${escapeHTML(p.receiptNo)}</strong> | التاريخ: ${escapeHTML(p.date)}</p>
+        <p>الطرف: <strong>${escapeHTML(party?.name || '')}</strong></p>
+        <p style="font-size:1.2rem;">المبلغ: <strong>${formatNum(p.amount)} ${this.getCurrencySymbol(p.currency)}</strong></p>
+        <p>ملاحظات: ${escapeHTML(p.notes || '—')}</p>
+      </div>`;
+    window.print();
+  },
+
+  exportSalesCSV() {
+    const headers = ['رقم الفاتورة', 'التاريخ', 'العميل', 'الإجمالي', 'المدفوع', 'المتبقي', 'الربح', 'العملة', 'الحالة'];
+    const lines = [headers.join(',')];
+    this.state.sales.forEach(s => {
+      const cust = this.state.customers.find(c => c.id === s.customerId);
+      lines.push([s.invoiceNo, s.date, `"${(cust?.name || '').replace(/"/g, '""')}"`, s.totalAmount, s.paidAmount, s.remainingAmount, s.totalProfit, s.currency, s.status].join(','));
+    });
+    const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `sales_report_${todayISO()}.csv`;
+    a.click();
+    this.toast('تم تصدير ملف Excel (CSV) بنجاح');
+  },
+
+  exportBackupJSON() {
+    const payload = { version: 1, exportedAt: new Date().toISOString(), data: this.state };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `smart_trade_backup_${todayISO()}.json`;
+    a.click();
+    this.toast('تم تنزيل النسخة الاحتياطية');
+  },
+
+  async importBackupJSON(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (!parsed.data || !Array.isArray(parsed.data.sales)) throw new Error('ملف غير صالح');
+      for (const store of ['merchants', 'products', 'customers', 'sales', 'purchases', 'payments', 'cashboxes', 'expenses', 'ledger']) {
+        await DB.clearStore(store);
+        for (const item of (parsed.data[store] || [])) await DB.put(store, item);
+      }
+      if (parsed.data.settings) await DB.put('settings', { key: 'config', value: parsed.data.settings });
+      await this.loadAll();
+      this.renderNav();
+      this.renderView();
+      this.toast('تمت استعادة النسخة الاحتياطية بنجاح');
+    } catch (e) {
+      this.toast('فشل استعادة الملف: تأكد من صحة ملف النسخة الاحتياطية', 'error');
+    }
+  },
+
+  confirmClearDemo() {
+    this.openModal('حذف البيانات التجريبية',
+      `<p>هل أنت متأكد من حذف جميع البيانات التجريبية (العملاء، التجار، المنتجات، الفواتير، الدفعات، المصروفات) والبدء بقاعدة بيانات نظيفة تماماً؟</p>`,
+      `<button class="btn btn-secondary" onclick="App.closeModal()">تراجع</button>
+       <button class="btn btn-danger" onclick="App.executeClearDemo()">نعم، احذف البيانات التجريبية</button>`);
+  },
+
+  async executeClearDemo() {
+    for (const store of ['merchants', 'products', 'customers', 'sales', 'purchases', 'payments', 'expenses', 'ledger']) {
+      await DB.clearStore(store);
+    }
+    this.state.settings.isDemoData = false;
+    await this.saveSettings();
+    await this.loadAll();
+    this.closeModal();
+    this.renderNav();
+    this.renderView();
+    this.toast('تم تنظيف قاعدة البيانات! يمكنك الآن البدء ببياناتك الحقيقية.');
+  }
+};
+
+window.addEventListener('DOMContentLoaded', () => { App.init(); if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+</script>
+</body>
+</html>
