@@ -918,7 +918,7 @@ const App = {
     view: 'dashboard',
     searchQuery: '',
     settings: {
-      businessName: 'متجر الأمل للتجارة والتسويق',
+      businessName: 'متجر فاطمة العامري',
       baseCurrency: 'YER',
       currencies: DEFAULT_CURRENCIES,
       debtReminderDays: 7,
@@ -970,7 +970,7 @@ const App = {
       for (const lg of demo.ledger) await DB.put('ledger', lg);
     } else {
       const cfg = savedSettings.find(x => x.key === 'config');
-      if (cfg && cfg.value) this.state.settings = { ...this.state.settings, ...cfg.value };
+      if (cfg && cfg.value) { this.state.settings = { ...this.state.settings, ...cfg.value }; if (this.state.settings.businessName === 'متجر الأمل للتجارة والتسويق') { this.state.settings.businessName = 'متجر فاطمة العامري'; await DB.put('settings', { key: 'config', value: this.state.settings }); } }
     }
 
     for (const store of ['merchants', 'products', 'customers', 'sales', 'purchases', 'payments', 'cashboxes', 'expenses', 'ledger']) {
@@ -1318,7 +1318,7 @@ const App = {
                 const debt = Accounting.classifyDebt(s, this.state.settings.debtReminderDays);
                 const col = s.status === 'cancelled' ? '#64748b' : (this.state.settings.debtStatusColors[debt.code] || '#3b82f6');
                 return `<tr>
-                  <td><strong>${escapeHTML(s.invoiceNo)}</strong></td>
+                  <td><button class="btn btn-secondary btn-sm" onclick="App.openInvoiceModal('${s.id}')">${escapeHTML(s.invoiceNo)}</button></td>
                   <td>${escapeHTML(s.date)}</td>
                   <td>${escapeHTML(cust?.name || 'عميل')}</td>
                   <td>${escapeHTML(s.items.map(i => `${i.productName} (${i.qty})`).join('، '))}</td>
@@ -1329,6 +1329,7 @@ const App = {
                   <td>${formatNum(s.totalProfit)} ${sym}</td>
                   <td><span class="badge" style="background:${col}20;color:${col};">${debt.label}</span></td>
                   <td style="white-space:nowrap;">
+                    <button class="btn btn-primary btn-sm" onclick="App.openInvoiceModal('${s.id}')">فتح</button>
                     <button class="btn btn-secondary btn-sm" onclick="App.printInvoice('${s.id}')">طباعة</button>
                     ${s.status !== 'cancelled' && s.remainingAmount > 0 ? `<button class="btn btn-primary btn-sm" onclick="App.openCollectionModal('${s.customerId}')">سداد</button>` : ''}
                     ${s.status !== 'cancelled' ? `<button class="btn btn-danger btn-sm" onclick="App.cancelSaleInvoice('${s.id}')">إلغاء</button>` : ''}
@@ -2737,6 +2738,81 @@ const App = {
   },
 
   /* ==================== PRINT, EXPORT, BACKUP & DEMO RESET ==================== */
+  openInvoiceModal(saleId) {
+    const s = this.state.sales.find(x => x.id === saleId);
+    if (!s) return;
+    const cust = this.state.customers.find(c => c.id === s.customerId);
+    const sym = this.getCurrencySymbol(s.currency);
+    const biz = this.state.settings.businessName || 'متجر فاطمة العامري';
+    const debt = Accounting.classifyDebt(s, this.state.settings.debtReminderDays);
+    const col = s.status === 'cancelled' ? '#64748b' : (this.state.settings.debtStatusColors[debt.code] || '#3b82f6');
+
+    const itemsText = s.items.map(i => `• ${i.productName} × ${i.qty} = ${formatNum(i.lineTotal)} ${sym}`).join('\n');
+    const shareText = `*${biz}*\nفاتورة مبيعات رقم: ${s.invoiceNo}\nالتاريخ: ${s.date}\nالعميل: ${cust?.name || ''}\n----------------\n${itemsText}\n----------------\nالإجمالي: ${formatNum(s.totalAmount)} ${sym}\nالمدفوع: ${formatNum(s.paidAmount)} ${sym}\nالمتبقي: ${formatNum(s.remainingAmount)} ${sym}\nشكراً لتعاملكم معنا.`;
+    this._currentInvoiceText = shareText;
+
+    const html = `
+      <div style="border:1px solid var(--border);border-radius:12px;padding:1rem;background:var(--surface-2);">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.6rem;margin-bottom:0.85rem;padding-bottom:0.7rem;border-bottom:1px solid var(--border);">
+          <div>
+            <div style="font-size:1.15rem;font-weight:800;color:var(--primary);">${escapeHTML(biz)}</div>
+            <div style="font-size:0.84rem;color:var(--text-muted);">فاتورة رقم: <strong>${escapeHTML(s.invoiceNo)}</strong> | التاريخ: ${escapeHTML(s.date)}</div>
+          </div>
+          <span class="badge" style="background:${col}20;color:${col};">${debt.label}</span>
+        </div>
+
+        <div style="margin-bottom:0.85rem;font-size:0.88rem;">
+          <div>العميل: <strong>${escapeHTML(cust?.name || 'عميل')}</strong></div>
+          <div>الهاتف: ${escapeHTML(cust?.phone || '—')}</div>
+        </div>
+
+        <div class="table-wrap" style="margin-bottom:0.85rem;background:var(--surface);">
+          <table>
+            <thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
+            <tbody>
+              ${s.items.map(i => `<tr><td>${escapeHTML(i.productName)}</td><td>${i.qty}</td><td>${formatNum(i.unitSellPrice)} ${sym}</td><td><strong>${formatNum(i.lineTotal)} ${sym}</strong></td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.6rem;font-weight:700;font-size:0.92rem;padding:0.7rem;background:var(--surface);border-radius:8px;border:1px solid var(--border);">
+          <span>الإجمالي: ${formatNum(s.totalAmount)} ${sym}</span>
+          <span style="color:var(--success);">المدفوع: ${formatNum(s.paidAmount)} ${sym}</span>
+          <span style="color:var(--danger);">المتبقي: ${formatNum(s.remainingAmount)} ${sym}</span>
+        </div>
+      </div>
+    `;
+
+    const footer = `
+      <button class="btn btn-secondary btn-sm" onclick="App.copyCurrentInvoice()">نسخ نص الفاتورة</button>
+      <button class="btn btn-secondary btn-sm" onclick="App.printInvoice('${s.id}')">طباعة / PDF</button>
+      <button class="btn btn-success btn-sm" onclick="App.sendInvoiceWhatsApp('${escapeHTML(cust?.phone || '')}')">إرسال واتساب للمشتري</button>
+      <button class="btn btn-primary btn-sm" onclick="App.closeModal()">إغلاق</button>
+    `;
+    this.openModal(`تفاصيل الفاتورة ${s.invoiceNo}`, html, footer, true);
+  },
+
+  copyCurrentInvoice() {
+    const txt = this._currentInvoiceText || '';
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(txt).then(() => this.toast('تم نسخ نص الفاتورة')).catch(() => this.toast('تم نسخ النص'));
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      this.toast('تم نسخ نص الفاتورة');
+    }
+  },
+
+  sendInvoiceWhatsApp(phone) {
+    const waPhone = normalizePhoneForWA(phone);
+    const txt = encodeURIComponent(this._currentInvoiceText || '');
+    window.open(`https://wa.me/${waPhone}?text=${txt}`, '_blank');
+  },
+
   printInvoice(saleId) {
     const s = this.state.sales.find(x => x.id === saleId);
     if (!s) return;
