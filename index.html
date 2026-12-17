@@ -2586,15 +2586,37 @@ const App = {
 
   /* ==================== PURCHASE, EXPENSE, CASHBOX MODALS ==================== */
   openPurchaseModal() {
+    this._isInlinePurProd = this.state.products.length === 0;
+    this._isInlinePurMerch = this.state.merchants.length === 0;
     const mOpts = this.state.merchants.map(m => `<option value="${m.id}">${escapeHTML(m.name)}</option>`).join('');
     const pOpts = this.state.products.map(p => `<option value="${p.id}">${escapeHTML(p.name)}</option>`).join('');
     const cbOpts = this.state.cashboxes.map(cb => `<option value="${cb.id}">${escapeHTML(cb.name)}</option>`).join('');
     const curOpts = this.state.settings.currencies.map(c => `<option value="${c.code}">${escapeHTML(c.name)}</option>`).join('');
 
     const html = `<div class="form-grid">
-      <div class="form-group"><label>المورد / التاجر *</label><select id="pur-merch">${mOpts}</select></div>
+      <div class="form-group">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <label>المورد / التاجر *</label>
+          <button type="button" class="btn btn-secondary btn-sm" style="padding:0.15rem 0.5rem;font-size:0.75rem;" onclick="App.toggleInlinePurMerchant()" id="toggle-pur-merch-btn">${this._isInlinePurMerch ? 'اختيار من القائمة' : '+ مورد جديد'}</button>
+        </div>
+        <select id="pur-merch" style="display:${this._isInlinePurMerch ? 'none' : 'block'};">${mOpts || '<option value="">لا يوجد موردون</option>'}</select>
+        <div id="inline-pur-merch" style="display:${this._isInlinePurMerch ? 'flex' : 'none'};flex-direction:column;gap:0.4rem;margin-top:0.3rem;padding:0.55rem;background:var(--surface-2);border:1px solid var(--primary);border-radius:8px;">
+          <input id="pur-new-merch-name" placeholder="اسم المورد / التاجر الجديد *" />
+          <input id="pur-new-merch-phone" placeholder="رقم الهاتف *" />
+        </div>
+      </div>
       <div class="form-group"><label>التاريخ</label><input type="date" id="pur-date" value="${todayISO()}" /></div>
-      <div class="form-group"><label>المنتج *</label><select id="pur-prod">${pOpts}</select></div>
+      <div class="form-group">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <label>المنتج *</label>
+          <button type="button" class="btn btn-secondary btn-sm" style="padding:0.15rem 0.5rem;font-size:0.75rem;" onclick="App.toggleInlinePurProduct()" id="toggle-pur-prod-btn">${this._isInlinePurProd ? 'اختيار من القائمة' : '+ منتج جديد'}</button>
+        </div>
+        <select id="pur-prod" style="display:${this._isInlinePurProd ? 'none' : 'block'};">${pOpts || '<option value="">لا توجد منتجات — أضف منتجاً جديداً</option>'}</select>
+        <div id="inline-pur-prod" style="display:${this._isInlinePurProd ? 'flex' : 'none'};flex-direction:column;gap:0.4rem;margin-top:0.3rem;padding:0.55rem;background:var(--surface-2);border:1px solid var(--primary);border-radius:8px;">
+          <input id="pur-new-prod-name" placeholder="اكتب اسم المنتج الجديد *" />
+          <input type="number" id="pur-new-prod-sell" min="0" value="0" placeholder="سعر البيع المتوقع للعميل (اختياري)" />
+        </div>
+      </div>
       <div class="form-group"><label>الكمية *</label><input type="number" id="pur-qty" min="1" value="1" oninput="App.recalcPurchaseTotals()" /></div>
       <div class="form-group"><label>سعر الشراء للوحدة *</label><input type="number" id="pur-cost" min="1" value="0" oninput="App.recalcPurchaseTotals()" /></div>
       <div class="form-group"><label>عملة فاتورة الشراء</label><select id="pur-cur" onchange="App.recalcPurchaseTotals()">${curOpts}</select></div>
@@ -2607,6 +2629,28 @@ const App = {
     this.openModal('تسجيل فاتورة شراء جديدة', html,
       `<button class="btn btn-secondary" onclick="App.closeModal()">إلغاء</button>
        <button class="btn btn-primary" onclick="App.savePurchase()">حفظ الشراء</button>`, true);
+  },
+
+  toggleInlinePurProduct() {
+    const box = document.getElementById('inline-pur-prod');
+    const sel = document.getElementById('pur-prod');
+    const btn = document.getElementById('toggle-pur-prod-btn');
+    const isNew = box.style.display !== 'flex';
+    box.style.display = isNew ? 'flex' : 'none';
+    sel.style.display = isNew ? 'none' : 'block';
+    btn.textContent = isNew ? 'اختيار من القائمة' : '+ منتج جديد';
+    this._isInlinePurProd = isNew;
+  },
+
+  toggleInlinePurMerchant() {
+    const box = document.getElementById('inline-pur-merch');
+    const sel = document.getElementById('pur-merch');
+    const btn = document.getElementById('toggle-pur-merch-btn');
+    const isNew = box.style.display !== 'flex';
+    box.style.display = isNew ? 'flex' : 'none';
+    sel.style.display = isNew ? 'none' : 'block';
+    btn.textContent = isNew ? 'اختيار من القائمة' : '+ مورد جديد';
+    this._isInlinePurMerch = isNew;
   },
 
   recalcPurchaseTotals() {
@@ -2628,49 +2672,89 @@ const App = {
   },
 
   async savePurchase() {
-    const merchantId = document.getElementById('pur-merch').value;
-    const prodId = document.getElementById('pur-prod').value;
+    if (this.isSubmitting) return;
+    let merchantId = document.getElementById('pur-merch').value;
+    let prodId = document.getElementById('pur-prod').value;
     const qty = Math.max(1, parseInt(document.getElementById('pur-qty').value || '1', 10));
     const unitCostPrice = parseFloat(document.getElementById('pur-cost').value || '0');
-    if (!merchantId || !prodId || unitCostPrice <= 0) { this.toast('يرجى إكمال بيانات الشراء', 'error'); return; }
-    const prod = this.state.products.find(p => p.id === prodId);
-    const date = document.getElementById('pur-date').value || todayISO();
     const currency = document.getElementById('pur-cur').value;
-    const rate = this.getCurrencyRate(currency);
-    const paidCurrency = document.getElementById('pur-paid-cur')?.value || currency;
-    const paidRate = this.getCurrencyRate(paidCurrency);
-    const totalAmount = qty * unitCostPrice;
-    const rawPaid = Math.max(0, parseFloat(document.getElementById('pur-paid').value || '0'));
-    const paidAmount = Math.min(totalAmount, this.convertAmount(rawPaid, paidCurrency, currency));
-    const remainingAmount = Math.max(0, totalAmount - paidAmount);
-    const cashboxId = document.getElementById('pur-cb').value;
-    const purchaseNo = `PUR-${new Date().getFullYear()}-${String(this.state.purchases.length + 1).padStart(4, '0')}`;
 
-    const pur = {
-      id: uid('pur'), purchaseNo, date, merchantId,
-      items: [{ productId: prodId, productName: prod?.name || '', qty, unitCostPrice, lineTotal: totalAmount }],
-      currency, exchangeRateAtTime: rate, totalAmount, paidAmount, remainingAmount,
-      paymentType: paidAmount >= totalAmount - 0.01 ? 'cash' : (paidAmount === 0 ? 'credit' : 'partial'),
-      dueDate: document.getElementById('pur-due').value || date,
-      notes: document.getElementById('pur-notes').value.trim(), status: 'active', createdAt: todayISO()
-    };
-    await DB.put('purchases', pur);
-    if (rawPaid > 0 && paidAmount > 0) {
-      await DB.put('payments', {
-        id: uid('pay'), receiptNo: `PAY-${new Date().getFullYear()}-${String(this.state.payments.length + 1).padStart(4, '0')}`,
-        direction: 'merchant_out', partyId: merchantId, date, amount: rawPaid, currency: paidCurrency, exchangeRateAtTime: paidRate,
-        cashboxId, allocations: [{ invoiceId: pur.id, invoiceNo: purchaseNo, amountApplied: paidAmount }],
-        notes: `دفعة شراء ${purchaseNo}`, idempotencyKey: uid('idem'), createdAt: todayISO()
-      });
-      await DB.put('ledger', {
-        id: uid('ldg'), timestamp: date, type: 'purchase_payment', refId: pur.id, cashboxId,
-        direction: 'out', amount: rawPaid, currency: paidCurrency, exchangeRateAtTime: paidRate, description: `دفعة شراء ${purchaseNo}`
-      });
+    if (unitCostPrice <= 0) { this.toast('يرجى إدخال سعر الشراء للوحدة', 'error'); return; }
+
+    this.isSubmitting = true;
+    try {
+      if (this._isInlinePurMerch) {
+        const mName = document.getElementById('pur-new-merch-name').value.trim();
+        const mPhone = document.getElementById('pur-new-merch-phone').value.trim();
+        if (!mName || !mPhone) { this.toast('أدخل اسم ورقم هاتف المورد الجديد', 'error'); return; }
+        const newMerch = { id: uid('m'), name: mName, phone: mPhone, address: '', notes: '', createdAt: todayISO() };
+        await DB.put('merchants', newMerch);
+        this.state.merchants.push(newMerch);
+        merchantId = newMerch.id;
+        this._isInlinePurMerch = false;
+      }
+
+      if (!merchantId) { this.toast('يرجى اختيار المورد أو إضافة مورد جديد', 'error'); return; }
+
+      let prod = null;
+      if (this._isInlinePurProd) {
+        const pName = document.getElementById('pur-new-prod-name').value.trim();
+        const pSell = parseFloat(document.getElementById('pur-new-prod-sell').value || '0');
+        if (!pName) { this.toast('يرجى كتابة اسم المنتج الجديد', 'error'); return; }
+        prod = {
+          id: uid('p'), name: pName, category: 'عام', ownershipType: 'owned', merchantId,
+          currency, costPrice: unitCostPrice, sellPrice: pSell > 0 ? pSell : unitCostPrice,
+          description: '', imageData: null, createdAt: todayISO()
+        };
+        await DB.put('products', prod);
+        this.state.products.push(prod);
+        prodId = prod.id;
+        this._isInlinePurProd = false;
+      } else {
+        prod = this.state.products.find(p => p.id === prodId);
+      }
+
+      if (!prodId || !prod) { this.toast('يرجى اختيار المنتج أو الضغط على "+ منتج جديد"', 'error'); return; }
+
+      const date = document.getElementById('pur-date').value || todayISO();
+      const rate = this.getCurrencyRate(currency);
+      const paidCurrency = document.getElementById('pur-paid-cur')?.value || currency;
+      const paidRate = this.getCurrencyRate(paidCurrency);
+      const totalAmount = qty * unitCostPrice;
+      const rawPaid = Math.max(0, parseFloat(document.getElementById('pur-paid').value || '0'));
+      const paidAmount = Math.min(totalAmount, this.convertAmount(rawPaid, paidCurrency, currency));
+      const remainingAmount = Math.max(0, totalAmount - paidAmount);
+      const cashboxId = document.getElementById('pur-cb').value;
+      const purchaseNo = `PUR-${new Date().getFullYear()}-${String(this.state.purchases.length + 1).padStart(4, '0')}`;
+
+      const pur = {
+        id: uid('pur'), purchaseNo, date, merchantId,
+        items: [{ productId: prodId, productName: prod.name, qty, unitCostPrice, lineTotal: totalAmount }],
+        currency, exchangeRateAtTime: rate, totalAmount, paidAmount, remainingAmount,
+        paymentType: paidAmount >= totalAmount - 0.01 ? 'cash' : (paidAmount === 0 ? 'credit' : 'partial'),
+        dueDate: document.getElementById('pur-due').value || date,
+        notes: document.getElementById('pur-notes').value.trim(), status: 'active', createdAt: todayISO()
+      };
+      await DB.put('purchases', pur);
+      if (rawPaid > 0 && paidAmount > 0) {
+        await DB.put('payments', {
+          id: uid('pay'), receiptNo: `PAY-${new Date().getFullYear()}-${String(this.state.payments.length + 1).padStart(4, '0')}`,
+          direction: 'merchant_out', partyId: merchantId, date, amount: rawPaid, currency: paidCurrency, exchangeRateAtTime: paidRate,
+          cashboxId, allocations: [{ invoiceId: pur.id, invoiceNo: purchaseNo, amountApplied: paidAmount }],
+          notes: `دفعة شراء ${purchaseNo}`, idempotencyKey: uid('idem'), createdAt: todayISO()
+        });
+        await DB.put('ledger', {
+          id: uid('ldg'), timestamp: date, type: 'purchase_payment', refId: pur.id, cashboxId,
+          direction: 'out', amount: rawPaid, currency: paidCurrency, exchangeRateAtTime: paidRate, description: `دفعة شراء ${purchaseNo}`
+        });
+      }
+      await this.loadAll();
+      this.closeModal();
+      this.renderView();
+      this.toast(`تم تسجيل الشراء ${purchaseNo}`);
+    } finally {
+      this.isSubmitting = false;
     }
-    await this.loadAll();
-    this.closeModal();
-    this.renderView();
-    this.toast(`تم تسجيل الشراء ${purchaseNo}`);
   },
 
   openExpenseModal() {
