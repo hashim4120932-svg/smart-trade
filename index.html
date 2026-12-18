@@ -2999,7 +2999,7 @@ const App = {
   }
 };
 
-window.addEventListener('DOMContentLoaded', () => { App.init(); if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+window.addEventListener('DOMContentLoaded', () => { App.init(); if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(() => {}); });
 </script>
 </body>
 </html>
